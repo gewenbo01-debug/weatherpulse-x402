@@ -1,0 +1,16 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.gewenbo01-debug/weatherpulse-x402",
+  "description": "Zero-key global weather forecast, AQI air quality, climate anomaly & trip risk MCP.",
+  "repository": {
+    "url": "https://github.com/gewenbo01-debug/weatherpulse-x402",
+    "source": "github"
+  },
+  "version": "1.0.0",
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://weather.psyverse.fun/mcp"
+    }
+  ]
+}

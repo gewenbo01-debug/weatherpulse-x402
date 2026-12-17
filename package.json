@@ -1,0 +1,27 @@
+{
+  "name": "weatherpulse-x402",
+  "version": "1.0.0",
+  "description": "Zero-API-key global weather forecast, US/EU AQI air quality, UV index, historical climate anomaly, and 0-100 travel/logistics risk scoring for AI agents via Base USDC x402 & MCP.",
+  "type": "module",
+  "main": "server.js",
+  "bin": {
+    "weatherpulse-x402": "bin/cli.mjs"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "test": "node test/verify.mjs"
+  },
+  "keywords": [
+    "weather-api",
+    "open-meteo",
+    "air-quality",
+    "aqi",
+    "climate-anomaly",
+    "travel-risk",
+    "ai-agent",
+    "mcp",
+    "x402",
+    "usdc"
+  ],
+  "license": "MIT"
+}
