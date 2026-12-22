@@ -1,0 +1,24 @@
+# WeatherPulse x402
+> Zero-API-key Open-Meteo global weather forecast, US/EU AQI air quality, UV index, 1-year climate anomaly, and 0-100 travel/logistics risk scoring via Base USDC x402 & MCP.
+
+## Base URL
+https://weather.psyverse.fun
+
+## Paid x402 Endpoints (Base USDC eip155:8453)
+- GET/POST https://weather.psyverse.fun/api/weather/forecast ($0.002) — Current weather & 7-day WMO forecast for any global city or lat/lon
+- GET/POST https://weather.psyverse.fun/api/weather/air-quality ($0.002) — Live US/EU AQI, PM2.5, PM10, Ozone, NO2 & UV index
+- GET/POST https://weather.psyverse.fun/api/weather/trip-risk ($0.003) — Unified 0-100 travel/logistics weather risk score + 1-year historical anomaly
+- GET/POST https://weather.psyverse.fun/api/weather/daylight-windows ($0.003) — 48h 8-US-city (384h) forecast & lowest-rain consecutive daylight pairs per 24h block
+
+## Free Endpoints & MCP
+- GET https://weather.psyverse.fun/api/cities
+- GET https://weather.psyverse.fun/api/sample/forecast
+- GET https://weather.psyverse.fun/api/sample/air-quality
+- GET https://weather.psyverse.fun/api/sample/trip-risk
+- GET https://weather.psyverse.fun/api/sample/daylight-windows
+- POST https://weather.psyverse.fun/mcp (Streamable HTTP MCP · 8 read-only tools)
+- GET https://weather.psyverse.fun/api/sample-kit (Free 2-file starter ZIP)
+
+## $19 WeatherPulse Climate Ops Kit ZIP (8 production files)
+Pay $19 USDC/USDT on Base, Arbitrum, Optimism, Polygon, or Ethereum to 0x240C74A953Fc04Fe8cD713c68b53e94d9b449F8C (gewenbo.eth), or $19 via PayPal (https://paypal.me/gewenbo888/19), then verify txHash at POST https://weather.psyverse.fun/api/verify-tx.
+Or unlock all kits in the $59 Sovereign AI Bundle at https://sovereign-ai.psyverse.fun.

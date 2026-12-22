@@ -28,12 +28,15 @@ import {
 } from "./txVerifier.js";
 import {
   getSampleAirQuality,
+  getSampleDaylightWindows,
   getSampleForecast,
   getSampleTripRisk,
   runAirQuality,
+  runDaylightWindows,
   runTripWeatherRisk,
   runWeatherForecast,
   validateAirQualityParams,
+  validateDaylightWindowsParams,
   validateForecastParams,
 } from "./weatherEngine.js";
 import {
@@ -204,6 +207,8 @@ export async function routeRequest(req, res) {
           ? getSampleForecast()
           : mode === "air-quality"
           ? getSampleAirQuality()
+          : mode === "daylight-windows"
+          ? getSampleDaylightWindows()
           : getSampleTripRisk();
       return sendHtml(req, res, 200, renderReportPage(sample, baseUrl));
     }
@@ -289,6 +294,7 @@ export async function routeRequest(req, res) {
           { path: "/api/weather/forecast", usd: 0.002 },
           { path: "/api/weather/air-quality", usd: 0.002 },
           { path: "/api/weather/trip-risk", usd: 0.003 },
+          { path: "/api/weather/daylight-windows", usd: 0.003 },
         ],
       });
     }
@@ -305,6 +311,9 @@ export async function routeRequest(req, res) {
     }
     if (pathname === "/api/sample/trip-risk" && (req.method === "GET" || req.method === "HEAD")) {
       return sendJson(req, res, 200, getSampleTripRisk());
+    }
+    if (pathname === "/api/sample/daylight-windows" && (req.method === "GET" || req.method === "HEAD")) {
+      return sendJson(req, res, 200, getSampleDaylightWindows());
     }
 
     if (pathname === "/api/kit-manifest" && (req.method === "GET" || req.method === "HEAD")) {
@@ -331,6 +340,11 @@ export async function routeRequest(req, res) {
         const chk = validateAirQualityParams(body);
         if (!chk.ok) return sendJson(req, res, 400, { error: chk.error });
         return sendJson(req, res, 200, await runAirQuality(body));
+      }
+      if (mode === "daylight-windows") {
+        const chk = validateDaylightWindowsParams(body);
+        if (!chk.ok) return sendJson(req, res, 400, { error: chk.error });
+        return sendJson(req, res, 200, await runDaylightWindows(body));
       }
       const chk = validateForecastParams({ ...body, days: body.days ?? 3 });
       if (!chk.ok) return sendJson(req, res, 400, { error: chk.error });
@@ -432,6 +446,43 @@ export async function routeRequest(req, res) {
           return chk.ok ? null : chk.error;
         },
         runner: () => runTripWeatherRisk(params),
+      });
+    }
+
+    // Paid x402 route 4: /api/weather/daylight-windows ($0.003 Base USDC)
+    if (
+      pathname === "/api/weather/daylight-windows" &&
+      (req.method === "GET" || req.method === "POST" || req.method === "HEAD")
+    ) {
+      const params =
+        req.method === "POST"
+          ? await readJsonBody(req)
+          : {
+              ...(parsedUrl.searchParams.get("cities")
+                ? { cities: parsedUrl.searchParams.get("cities") }
+                : {}),
+              ...(parsedUrl.searchParams.get("includeHourly") !== null
+                ? { includeHourly: parsedUrl.searchParams.get("includeHourly") !== "false" }
+                : {}),
+            };
+      return handlePaidX402Route({
+        req,
+        res,
+        baseUrl,
+        amountAtomic: PRICING.daylightWindowsAtomic,
+        description:
+          "48h hourly forecast for 8 US cities (384h, or custom cities) + consecutive lowest-rain daylight pairs per 24h block ($0.003 Base USDC)",
+        bazaarMeta: {
+          method: req.method === "POST" ? "POST" : "GET",
+          queryParams: { cities: "new-york,chicago,los-angeles,seattle,miami,atlanta,denver,dallas" },
+          bodyParams: { cities: ["new-york", "chicago", "los-angeles"], includeHourly: true },
+          outputExample: getSampleDaylightWindows(),
+        },
+        validateInput: () => {
+          const chk = validateDaylightWindowsParams(params);
+          return chk.ok ? null : chk.error;
+        },
+        runner: () => runDaylightWindows(params),
       });
     }
 

@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WMO Weather Interpretation Codes (0-99) Reference for Autonomous Agents | WeatherPulse x402</title>
+  <meta name="description" content="Complete mapping of WMO 4677 weather codes from clear sky (0) and fog (45) to freezing rain (66-67) and severe hail thunderstorms (96-99)." />
+  <meta name="author" content="Gewenbo" />
+  <link rel="canonical" href="https://weather.psyverse.fun/guides/open-meteo-wmo-weather-codes-reference" />
+  <link rel="alternate" hreflang="en" href="https://weather.psyverse.fun/guides/open-meteo-wmo-weather-codes-reference" />
+  <link rel="alternate" hreflang="x-default" href="https://weather.psyverse.fun/guides/open-meteo-wmo-weather-codes-reference" />
+  <meta property="og:title" content="WMO Weather Interpretation Codes (0-99) Reference for Autonomous Agents | WeatherPulse x402" />
+  <meta property="og:description" content="Complete mapping of WMO 4677 weather codes from clear sky (0) and fog (45) to freezing rain (66-67) and severe hail thunderstorms (96-99)." />
+  <meta property="og:url" content="https://weather.psyverse.fun/guides/open-meteo-wmo-weather-codes-reference" />
+  <meta property="og:site_name" content="Psyverse" />
+  <meta property="og:type" content="website" />
+  <meta property="og:image" content="https://weather.psyverse.fun/og.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="WMO Weather Interpretation Codes (0-99) Reference for Autonomous Agents | WeatherPulse x402" />
+  <meta name="twitter:description" content="Complete mapping of WMO 4677 weather codes from clear sky (0) and fog (45) to freezing rain (66-67) and severe hail thunderstorms (96-99)." />
+  <meta name="twitter:image" content="https://weather.psyverse.fun/og.png" />
+  <meta name="theme-color" content="#07131f" />
+  <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+  <script defer src="https://dashboard.psyverse.fun/tracker.js"></script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Which WMO codes indicate thunderstorm or severe precipitation?","acceptedAnswer":{"@type":"Answer","text":"Codes 95, 96, and 99 indicate thunderstorms (with 96/99 indicating hail), while 65, 67, 75, and 82 indicate heavy rain, freezing rain, heavy snow, or violent rain showers."}},{"@type":"Question","name":"Does WeatherPulse include WMO code descriptions automatically?","acceptedAnswer":{"@type":"Answer","text":"Yes. Every current condition and daily forecast row includes both the numeric wmoCode and its normalized condition label."}},{"@type":"Question","name":"Does WeatherPulse require an OpenWeatherMap or Tomorrow.io API key?","acceptedAnswer":{"@type":"Answer","text":"No. WeatherPulse queries zero-key Open-Meteo forecast, air quality, geocoding, and historical archive endpoints directly."}},{"@type":"Question","name":"Which network and currency do WeatherPulse x402 routes accept?","acceptedAnswer":{"@type":"Answer","text":"All paid routes accept exact EIP-3009 USDC on Base Mainnet (eip155:8453) from $0.002 to $0.003 per call."}},{"@type":"Question","name":"Can Claude Desktop, Cursor, or OpenClaw connect via MCP?","acceptedAnswer":{"@type":"Answer","text":"Yes. Connect Streamable HTTP MCP at https://weather.psyverse.fun/mcp or run npx -y github:gewenbo01-debug/weatherpulse-x402 --stdio locally."}}]}</script>
+  <style>
+    :root { --bg: #07131f; --card: #0d2137; --bd: #164e63; --ink: #f0f9ff; --muted: #bae6fd; --accent: #38bdf8; }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: ui-sans-serif, system-ui, -apple-system, sans-serif; background: radial-gradient(circle at top right, #0c3554 0%, var(--bg) 56%); color: var(--ink); line-height: 1.6; }
+    a { color: #7dd3fc; text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .wrap { max-width: 1040px; margin: 0 auto; padding: 60px 20px 64px; }
+    .nav { display: flex; flex-wrap: wrap; gap: 16px; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--bd); padding-bottom: 16px; margin-bottom: 26px; }
+    .brand { font-weight: 800; font-size: 1.15rem; color: #fff; display: flex; align-items: center; gap: 8px; }
+    .nav-links { display: flex; flex-wrap: wrap; gap: 14px; font-size: 0.9rem; }
+    .card { background: var(--card); border: 1px solid var(--bd); border-radius: 14px; padding: 22px; margin-bottom: 20px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+    h1 { font-size: 2.0rem; line-height: 1.22; margin: 0 0 12px; }
+    h2 { font-size: 1.26rem; margin: 0 0 12px; }
+    p { color: var(--muted); margin: 0 0 12px; }
+    input, select, textarea { width: 100%; padding: 11px 14px; border-radius: 10px; border: 1px solid #155e75; background: #040c14; color: #fff; font-size: 0.92rem; }
+    button, .btn { display: inline-block; cursor: pointer; background: var(--accent); color: #04131f; font-weight: 800; border: none; border-radius: 10px; padding: 11px 18px; font-size: 0.94rem; }
+    .btn-ghost { background: transparent; border: 1px solid #155e75; color: #bae6fd; }
+    .pill { display: inline-block; font-size: 0.78rem; padding: 3px 10px; border-radius: 999px; border: 1px solid #0e7490; color: #7dd3fc; margin-right: 6px; margin-bottom: 6px; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.84rem; }
+    pre { background: #040c14; border: 1px solid var(--bd); border-radius: 10px; padding: 14px; overflow-x: auto; font-size: 0.82rem; color: #e0f2fe; white-space: pre-wrap; word-break: break-word; }
+    footer { border-top: 1px solid var(--bd); margin-top: 40px; padding-top: 20px; font-size: 0.86rem; color: var(--muted); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; align-items: center; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <nav class="nav">
+      <a href="/" class="brand">🌤️ WeatherPulse x402</a>
+      <div class="nav-links">
+        <a href="/guides/zero-key-global-weather-api-for-ai-agents">Guides</a>
+        <a href="/openapi.json">OpenAPI</a>
+        <a href="/llms.txt">llms.txt</a>
+        <a href="https://sovereign-ai.psyverse.fun" target="_blank" rel="noopener">$59 Bundle</a>
+        <a href="https://github.com/gewenbo01-debug/weatherpulse-x402" target="_blank" rel="noopener">GitHub</a>
+      </div>
+    </nav>
+    
+    <article class="card">
+      <a href="/" class="mono">← Back to WeatherPulse x402</a>
+      <h1 style="margin-top:12px;">WMO Weather Interpretation Codes (0-99) Reference for Autonomous Agents</h1>
+      <p>Complete mapping of WMO 4677 weather codes from clear sky (0) and fog (45) to freezing rain (66-67) and severe hail thunderstorms (96-99).</p>
+      <p>Open-Meteo returns numeric WMO weather_code integers rather than ambiguous prose strings. Mapping codes 0-99 into human-readable conditions and severity tiers ensures consistent agent routing.</p>
+
+      <h2>Common Production Pitfalls</h2>
+      <ul>
+        <li>Legacy weather APIs bill $49-$99/mo even when autonomous agents only run 500-2,000 queries/month (up to 94% idle seat waste).</li><li>Passing raw 48-hour arrays directly to an LLM bloats context by 2,500+ tokens per city instead of extracting deterministic windows.</li><li>Omitting wind gusts, UV index, and PM2.5 AQI breaks drone, logistics, and outdoor scheduling automations.</li>
+      </ul>
+
+      <h2>Provider &amp; Pricing Comparison</h2>
+      <table style="width:100%;border-collapse:collapse;margin:12px 0;font-size:0.9rem;">
+        <thead>
+          <tr style="border-bottom:1px solid var(--bd);text-align:left;">
+            <th style="padding:8px;">Provider</th>
+            <th style="padding:8px;">Price / 10k Calls</th>
+            <th style="padding:8px;">Key / KYC</th>
+            <th style="padding:8px;">MCP + Self-Host</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr style="border-bottom:1px solid var(--bd);">
+            <td style="padding:8px;"><strong>WeatherPulse x402</strong></td>
+            <td style="padding:8px;">$20–$30 ($0.002–$0.003/call)</td>
+            <td style="padding:8px;">Zero API Key</td>
+            <td style="padding:8px;">8 MCP Tools + $19 ZIP</td>
+          </tr>
+          <tr style="border-bottom:1px solid var(--bd);">
+            <td style="padding:8px;">Eight Cities / Weather x402</td>
+            <td style="padding:8px;">$100 ($0.01/call)</td>
+            <td style="padding:8px;">Zero API Key</td>
+            <td style="padding:8px;">API Only</td>
+          </tr>
+          <tr>
+            <td style="padding:8px;">Legacy Weather SaaS</td>
+            <td style="padding:8px;">$49–$99/mo fixed</td>
+            <td style="padding:8px;">Card + API Key</td>
+            <td style="padding:8px;">No</td>
+          </tr>
+        </tbody>
+      </table>
+      <p><strong>Honest Tradeoff:</strong> Choose enterprise SaaS subscriptions ($49-$299/mo) if you require contractual SLAs and 100,000+ calls/month. Choose WeatherPulse x402 ($0.002-$0.003/call) for zero-key pay-per-call AI agents, or unlock the $19 self-hosted ZIP for unlimited internal volume.</p>
+
+      <h2>Interactive Weather API Cost &amp; Break-Even Calculator</h2>
+      <div class="grid" style="margin:12px 0;">
+        <div>
+          <label class="mono">Monthly Agent Weather Calls</label>
+          <input id="gCalls" type="number" value="2500" min="100" step="100" />
+        </div>
+        <div>
+          <label class="mono">Endpoint Tier</label>
+          <select id="gTier">
+            <option value="0.003">Daylight Windows / Trip Risk ($0.003)</option>
+            <option value="0.002">Forecast / Air Quality ($0.002)</option>
+          </select>
+        </div>
+      </div>
+      <pre id="gCalcOut">Monthly x402 cost: $7.50 vs $25.00 ($0.01 wrapper) or $49.00/mo SaaS.</pre>
+
+      <h2>Frequently Asked Questions</h2>
+      <h3>Which WMO codes indicate thunderstorm or severe precipitation?</h3><p>Codes 95, 96, and 99 indicate thunderstorms (with 96/99 indicating hail), while 65, 67, 75, and 82 indicate heavy rain, freezing rain, heavy snow, or violent rain showers.</p><h3>Does WeatherPulse include WMO code descriptions automatically?</h3><p>Yes. Every current condition and daily forecast row includes both the numeric wmoCode and its normalized condition label.</p><h3>Does WeatherPulse require an OpenWeatherMap or Tomorrow.io API key?</h3><p>No. WeatherPulse queries zero-key Open-Meteo forecast, air quality, geocoding, and historical archive endpoints directly.</p><h3>Which network and currency do WeatherPulse x402 routes accept?</h3><p>All paid routes accept exact EIP-3009 USDC on Base Mainnet (eip155:8453) from $0.002 to $0.003 per call.</p><h3>Can Claude Desktop, Cursor, or OpenClaw connect via MCP?</h3><p>Yes. Connect Streamable HTTP MCP at https://weather.psyverse.fun/mcp or run npx -y github:gewenbo01-debug/weatherpulse-x402 --stdio locally.</p>
+      <div style="margin-top:18px;display:flex;flex-wrap:wrap;gap:10px;">
+        <a class="btn" href="/#sandbox">Test Live Weather Radar</a>
+        <a class="btn btn-ghost" href="/#kit">Get $19 Climate Ops Kit</a>
+        <a class="btn btn-ghost" href="/api/sample/daylight-windows">Sample 8-City JSON</a>
+      </div>
+      <script>
+        function updateGuideCalc() {
+          const calls = Math.max(1, Number(document.getElementById("gCalls").value || 2500));
+          const unit = Number(document.getElementById("gTier").value || 0.003);
+          const wp = (calls * unit).toFixed(2);
+          const comp = (calls * 0.01).toFixed(2);
+          const save = (Number(comp) - Number(wp)).toFixed(2);
+          document.getElementById("gCalcOut").textContent =
+            calls + " calls/mo -> WeatherPulse: $" + wp + " | $0.01 wrapper: $" + comp + " (save $" + save + ") | $49/mo SaaS | Self-host ZIP: $19 one-time.";
+        }
+        document.getElementById("gCalls").addEventListener("input", updateGuideCalc);
+        document.getElementById("gTier").addEventListener("change", updateGuideCalc);
+        updateGuideCalc();
+      </script>
+    </article>
+  
+    <footer>
+      <div>
+        <strong>WeatherPulse x402</strong> · Zero-Key Open-Meteo Forecast + AQI + Anomaly Radar ·
+        <a href="https://psyverse.fun/payment" target="_blank" rel="noopener">psyverse.fun/payment</a>
+      </div>
+      <div>
+        <a href="https://glama.ai/mcp/connectors/io.github.gewenbo01-debug/weatherpulse-x402" target="_blank" rel="noopener">
+          <img src="https://glama.ai/mcp/connectors/io.github.gewenbo01-debug/weatherpulse-x402/badges/score.svg" alt="WeatherPulse x402 MCP Connector" height="20" style="vertical-align:middle;" />
+        </a>
+      </div>
+    </footer>
+  </div>
+</body>
+</html>

@@ -9,6 +9,7 @@ import {
   ARCHIVE_API_URL,
   CURATED_CITIES,
   DEFAULT_CITY_SLUG,
+  DEFAULT_DAYLIGHT_CITIES,
   FORECAST_API_URL,
   GEOCODE_API_URL,
   WEATHER_USER_AGENT,
@@ -490,5 +491,213 @@ export function getSampleTripRisk() {
     daily: f.daily,
     ...risk,
     auditReceipt: makeAuditReceipt("trip-risk-sample", { city: "Tokyo" }, { score: risk.weatherRiskScore }),
+  };
+}
+
+function localIsoToUtcIso(localIso, utcOffsetSeconds = 0) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(String(localIso || ""));
+  if (!m) return String(localIso || "");
+  const utcMs = Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3]), Number(m[4]), Number(m[5])) -
+    Number(utcOffsetSeconds || 0) * 1000;
+  return new Date(utcMs).toISOString().slice(0, 16) + "Z";
+}
+
+export function validateDaylightWindowsParams(params = {}) {
+  const includeHourly = params.includeHourly !== false && params.includeHourly !== "false";
+  if (params.cities === undefined || params.cities === null || String(params.cities).trim() === "") {
+    return { ok: true, cities: [...DEFAULT_DAYLIGHT_CITIES], includeHourly };
+  }
+  const rawList = Array.isArray(params.cities)
+    ? params.cities.map((c) => String(c).trim())
+    : String(params.cities)
+        .split(",")
+        .map((c) => c.trim());
+  const cities = rawList.filter(Boolean);
+  if (cities.length === 0) {
+    return { ok: false, error: "cities must contain at least 1 city when provided" };
+  }
+  if (cities.length > 12) {
+    return { ok: false, error: "cities supports at most 12 cities per call" };
+  }
+  for (const c of cities) {
+    if (c.length < 2) return { ok: false, error: `Invalid city name: ${c}` };
+  }
+  return { ok: true, cities, includeHourly };
+}
+
+export function findBestDaylightPair(hours = []) {
+  let best = null;
+  for (let i = 0; i < hours.length - 1; i++) {
+    const a = hours[i];
+    const b = hours[i + 1];
+    if (!a?.isDaylight || !b?.isDaylight) continue;
+    const pA = Number(a.precipProbPct ?? 100);
+    const pB = Number(b.precipProbPct ?? 100);
+    const peak = Math.max(pA, pB);
+    const avg = Number(((pA + pB) / 2).toFixed(1));
+    if (
+      !best ||
+      peak < best.peakPrecipProbPct ||
+      (peak === best.peakPrecipProbPct && avg < best.avgPrecipProbPct)
+    ) {
+      best = {
+        startUtc: a.utcTime,
+        endUtc: b.utcTime,
+        startLocal: a.localTime,
+        endLocal: b.localTime,
+        peakPrecipProbPct: peak,
+        avgPrecipProbPct: avg,
+        avgTempC: Number((((a.tempC ?? 0) + (b.tempC ?? 0)) / 2).toFixed(1)),
+        avgTempF: Number((((a.tempF ?? 32) + (b.tempF ?? 32)) / 2).toFixed(1)),
+        maxWindSpeedKmh: Number(Math.max(a.windSpeedKmh ?? 0, b.windSpeedKmh ?? 0).toFixed(1)),
+        conditions: [a.condition, b.condition],
+      };
+    }
+  }
+  return best;
+}
+
+export function normalizeDaylightCityPayload(raw, location, includeHourly = true) {
+  const hourlyRaw = raw?.hourly || {};
+  const times = Array.isArray(hourlyRaw.time) ? hourlyRaw.time.slice(0, 48) : [];
+  const offsetSec = Number(raw?.utc_offset_seconds || 0);
+  const hours = times.map((localTime, i) => {
+    const tempC = hourlyRaw.temperature_2m?.[i] ?? null;
+    const tempF = typeof tempC === "number" ? Number((tempC * 9 / 5 + 32).toFixed(1)) : null;
+    const code = Number(hourlyRaw.weather_code?.[i] ?? 0);
+    return {
+      utcTime: localIsoToUtcIso(localTime, offsetSec),
+      localTime,
+      tempC,
+      tempF,
+      precipProbPct: Number(hourlyRaw.precipitation_probability?.[i] ?? 0),
+      windSpeedKmh: Number(hourlyRaw.wind_speed_10m?.[i] ?? 0),
+      wmoCode: code,
+      condition: describeWmoCode(code),
+      isDaylight: Number(hourlyRaw.is_day?.[i] ?? 0) === 1,
+    };
+  });
+
+  const block1 = hours.slice(0, 24);
+  const block2 = hours.slice(24, 48);
+  return {
+    location: {
+      name: location.name,
+      country: location.country,
+      lat: Number((raw?.latitude ?? location.lat).toFixed(4)),
+      lon: Number((raw?.longitude ?? location.lon).toFixed(4)),
+      timezone: raw?.timezone || location.timezone || "UTC",
+      utcOffsetSeconds: offsetSec,
+    },
+    hourlyPointsCount: hours.length,
+    bestDaylightPairs: {
+      block_1_0_24h: findBestDaylightPair(block1),
+      block_2_24_48h: findBestDaylightPair(block2),
+    },
+    ...(includeHourly ? { hourly: hours } : {}),
+  };
+}
+
+export async function runDaylightWindows(params = {}, fetchFn = fetch) {
+  const chk = validateDaylightWindowsParams(params);
+  if (!chk.ok) throw new Error(chk.error);
+
+  const locs = await Promise.all(
+    chk.cities.map(async (city) => {
+      const loc = await resolveLocationTarget({ city }, fetchFn);
+      if (!loc.ok) throw new Error(loc.error);
+      return loc;
+    })
+  );
+
+  const results = await Promise.all(
+    locs.map(async (loc) => {
+      const url =
+        `${FORECAST_API_URL}?latitude=${loc.lat}&longitude=${loc.lon}` +
+        `&hourly=temperature_2m,precipitation_probability,weather_code,wind_speed_10m,is_day` +
+        `&timezone=auto&forecast_days=2`;
+      const { data } = await cachedFetchJson(url, fetchFn);
+      return normalizeDaylightCityPayload(data, loc, chk.includeHourly);
+    })
+  );
+
+  const totalHourlyPoints = results.reduce((sum, c) => sum + c.hourlyPointsCount, 0);
+  const ranked = results
+    .filter((c) => c.bestDaylightPairs.block_1_0_24h)
+    .sort(
+      (a, b) =>
+        a.bestDaylightPairs.block_1_0_24h.peakPrecipProbPct -
+        b.bestDaylightPairs.block_1_0_24h.peakPrecipProbPct
+    );
+  const bestOverallCity = ranked[0]
+    ? {
+        city: ranked[0].location.name,
+        block_1_0_24h: ranked[0].bestDaylightPairs.block_1_0_24h,
+      }
+    : null;
+
+  return {
+    ok: true,
+    mode: "daylight-windows",
+    provider: "Open-Meteo Hourly Forecast API (zero-key, 48h multi-city daylight optimizer)",
+    cityCount: results.length,
+    totalHourlyPoints,
+    bestOverallCity,
+    cities: results,
+    auditReceipt: makeAuditReceipt(
+      "daylight-windows",
+      { cities: chk.cities, includeHourly: chk.includeHourly },
+      { cityCount: results.length, totalHourlyPoints, bestCity: bestOverallCity?.city || null }
+    ),
+  };
+}
+
+export function getSampleDaylightWindows() {
+  const sampleCities = [
+    { name: "New York", tz: "America/New_York", peak1: 5, peak2: 10, tempC: 6.2 },
+    { name: "Chicago", tz: "America/Chicago", peak1: 10, peak2: 15, tempC: 2.8 },
+    { name: "Los Angeles", tz: "America/Los_Angeles", peak1: 0, peak2: 0, tempC: 19.4 },
+    { name: "Seattle", tz: "America/Los_Angeles", peak1: 20, peak2: 25, tempC: 8.1 },
+    { name: "Miami", tz: "America/New_York", peak1: 5, peak2: 5, tempC: 24.5 },
+    { name: "Atlanta", tz: "America/New_York", peak1: 10, peak2: 10, tempC: 12.0 },
+    { name: "Denver", tz: "America/Denver", peak1: 0, peak2: 5, tempC: 5.5 },
+    { name: "Dallas", tz: "America/Chicago", peak1: 5, peak2: 5, tempC: 14.8 },
+  ];
+  const cities = sampleCities.map((c) => ({
+    location: { name: c.name, country: "US", timezone: c.tz },
+    hourlyPointsCount: 48,
+    bestDaylightPairs: {
+      block_1_0_24h: {
+        startUtc: "2026-12-23T16:00Z",
+        endUtc: "2026-12-23T17:00Z",
+        startLocal: "2026-12-23T11:00",
+        endLocal: "2026-12-23T12:00",
+        peakPrecipProbPct: c.peak1,
+        avgPrecipProbPct: c.peak1,
+        avgTempC: c.tempC,
+        avgTempF: Number((c.tempC * 9 / 5 + 32).toFixed(1)),
+      },
+      block_2_24_48h: {
+        startUtc: "2026-12-24T16:00Z",
+        endUtc: "2026-12-24T17:00Z",
+        startLocal: "2026-12-24T11:00",
+        endLocal: "2026-12-24T12:00",
+        peakPrecipProbPct: c.peak2,
+        avgPrecipProbPct: c.peak2,
+        avgTempC: c.tempC,
+        avgTempF: Number((c.tempC * 9 / 5 + 32).toFixed(1)),
+      },
+    },
+  }));
+  return {
+    ok: true,
+    mode: "daylight-windows",
+    sample: true,
+    provider: "Open-Meteo Hourly Forecast API (calibrated sample)",
+    cityCount: 8,
+    totalHourlyPoints: 384,
+    bestOverallCity: { city: "Los Angeles", block_1_0_24h: cities[2].bestDaylightPairs.block_1_0_24h },
+    cities,
+    auditReceipt: makeAuditReceipt("daylight-windows-sample", { cityCount: 8 }, { totalHourlyPoints: 384 }),
   };
 }

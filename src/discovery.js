@@ -17,7 +17,12 @@ import {
   SERVICE_NAME,
   SERVICE_VERSION,
 } from "./config.js";
-import { getSampleAirQuality, getSampleForecast, getSampleTripRisk } from "./weatherEngine.js";
+import {
+  getSampleAirQuality,
+  getSampleDaylightWindows,
+  getSampleForecast,
+  getSampleTripRisk,
+} from "./weatherEngine.js";
 
 function buildAccept(amountAtomic, description, resourceUrl) {
   return [
@@ -76,12 +81,24 @@ export function buildX402Catalog(baseUrl = CANONICAL_URL) {
         `${baseUrl}/api/weather/trip-risk`
       ),
     },
+    {
+      method: "GET",
+      url: `${baseUrl}/api/weather/daylight-windows`,
+      pricing: "$0.003 USDC (Base)",
+      description:
+        "48-hour hourly forecast across 8 US hubs (384 hours, or custom cities) with lowest-rain consecutive daylight pairs per 24h block ($0.003 Base USDC)",
+      accepts: buildAccept(
+        PRICING.daylightWindowsAtomic,
+        "48h multi-city forecast & lowest-rain consecutive daylight windows ($0.003 Base USDC)",
+        `${baseUrl}/api/weather/daylight-windows`
+      ),
+    },
   ];
 
   return {
     version: "x402/2",
     x402Version: 2,
-    service: `${SERVICE_NAME} — Global Weather Forecast, AQI & Climate Risk Radar`,
+    service: `${SERVICE_NAME} — Global Weather Forecast, 48h Daylight Windows, AQI & Climate Risk Radar`,
     payTo: PAY_TO_ADDRESS,
     network: "eip155:8453",
     sampleUrl: `${baseUrl}/api/sample/forecast`,
@@ -89,6 +106,7 @@ export function buildX402Catalog(baseUrl = CANONICAL_URL) {
       `${baseUrl}/api/weather/forecast`,
       `${baseUrl}/api/weather/air-quality`,
       `${baseUrl}/api/weather/trip-risk`,
+      `${baseUrl}/api/weather/daylight-windows`,
     ],
     accepts: endpoints[0].accepts,
     endpoints,
@@ -119,6 +137,7 @@ export function buildMcpManifest(baseUrl = CANONICAL_URL) {
         { path: "/api/weather/forecast", method: "GET", priceUsd: "0.002", amountAtomic: PRICING.forecastAtomic },
         { path: "/api/weather/air-quality", method: "GET", priceUsd: "0.002", amountAtomic: PRICING.airQualityAtomic },
         { path: "/api/weather/trip-risk", method: "GET", priceUsd: "0.003", amountAtomic: PRICING.tripRiskAtomic },
+        { path: "/api/weather/daylight-windows", method: "GET", priceUsd: "0.003", amountAtomic: PRICING.daylightWindowsAtomic },
       ],
     },
     freeEndpoints: [
@@ -127,6 +146,7 @@ export function buildMcpManifest(baseUrl = CANONICAL_URL) {
       "/api/sample/forecast",
       "/api/sample/air-quality",
       "/api/sample/trip-risk",
+      "/api/sample/daylight-windows",
       "/api/sample-kit",
       "/mcp",
     ],
@@ -203,6 +223,19 @@ export function buildOpenApiSpec(baseUrl = CANONICAL_URL) {
             "200": {
               description: "Sample trip weather risk JSON",
               content: { "application/json": { example: getSampleTripRisk() } },
+            },
+          },
+        },
+      },
+      "/api/sample/daylight-windows": {
+        get: {
+          operationId: "sampleDaylightWindows",
+          summary: "Free calibrated 8-city 48h daylight weather windows sample",
+          security: [],
+          responses: {
+            "200": {
+              description: "Sample 8-city 48h daylight windows JSON",
+              content: { "application/json": { example: getSampleDaylightWindows() } },
             },
           },
         },
@@ -369,10 +402,68 @@ export function buildOpenApiSpec(baseUrl = CANONICAL_URL) {
           },
         },
       },
+      "/api/weather/daylight-windows": {
+        get: {
+          operationId: "getDaylightWindowsX402",
+          summary: "48h multi-city forecast (8 US hubs default, 384h) + consecutive low-rain daylight pairs ($0.003 Base USDC)",
+          "x-payment-info": {
+            protocols: [{ x402: { network: "eip155:8453", asset: "USDC" } }],
+            price: { mode: "fixed", amount: "0.003", currency: "USD" },
+          },
+          parameters: [
+            {
+              name: "cities",
+              in: "query",
+              required: false,
+              schema: {
+                type: "string",
+                default: "new-york,chicago,los-angeles,seattle,miami,atlanta,denver,dallas",
+              },
+            },
+            { name: "includeHourly", in: "query", required: false, schema: { type: "string", default: "true" } },
+          ],
+          responses: {
+            "200": {
+              description: "48h hourly forecasts and optimal consecutive daylight pairs per 24h block",
+              content: { "application/json": { example: getSampleDaylightWindows() } },
+            },
+            "402": { description: "Payment Required (Base USDC x402)" },
+          },
+        },
+        post: {
+          operationId: "postDaylightWindowsX402",
+          summary: "48h multi-city forecast + consecutive low-rain daylight pairs via POST ($0.003 Base USDC)",
+          "x-payment-info": {
+            protocols: [{ x402: { network: "eip155:8453", asset: "USDC" } }],
+            price: { mode: "fixed", amount: "0.003", currency: "USD" },
+          },
+          requestBody: {
+            required: false,
+            content: {
+              "application/json": {
+                schema: {
+                  type: "object",
+                  properties: {
+                    cities: { type: "array", items: { type: "string" } },
+                    includeHourly: { type: "boolean", default: true },
+                  },
+                },
+              },
+            },
+          },
+          responses: {
+            "200": {
+              description: "48h hourly forecasts and optimal consecutive daylight pairs per 24h block",
+              content: { "application/json": { example: getSampleDaylightWindows() } },
+            },
+            "402": { description: "Payment Required (Base USDC x402)" },
+          },
+        },
+      },
       "/mcp": {
         post: {
           operationId: "mcpEndpoint",
-          summary: "Streamable HTTP MCP server (6 read-only tools)",
+          summary: "Streamable HTTP MCP server (8 read-only tools)",
           security: [],
           responses: { "200": { description: "JSON-RPC 2.0 MCP response" } },
         },
@@ -392,13 +483,15 @@ ${baseUrl}
 - GET/POST ${baseUrl}/api/weather/forecast ($0.002) — Current weather & 7-day WMO forecast for any global city or lat/lon
 - GET/POST ${baseUrl}/api/weather/air-quality ($0.002) — Live US/EU AQI, PM2.5, PM10, Ozone, NO2 & UV index
 - GET/POST ${baseUrl}/api/weather/trip-risk ($0.003) — Unified 0-100 travel/logistics weather risk score + 1-year historical anomaly
+- GET/POST ${baseUrl}/api/weather/daylight-windows ($0.003) — 48h 8-US-city (384h) forecast & lowest-rain consecutive daylight pairs per 24h block
 
 ## Free Endpoints & MCP
 - GET ${baseUrl}/api/cities
 - GET ${baseUrl}/api/sample/forecast
 - GET ${baseUrl}/api/sample/air-quality
 - GET ${baseUrl}/api/sample/trip-risk
-- POST ${baseUrl}/mcp (Streamable HTTP MCP · 6 read-only tools)
+- GET ${baseUrl}/api/sample/daylight-windows
+- POST ${baseUrl}/mcp (Streamable HTTP MCP · 8 read-only tools)
 - GET ${baseUrl}/api/sample-kit (Free 2-file starter ZIP)
 
 ## $19 WeatherPulse Climate Ops Kit ZIP (8 production files)

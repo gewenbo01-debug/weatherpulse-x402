@@ -1,0 +1,127 @@
+{
+  "version": "x402/2",
+  "x402Version": 2,
+  "service": "WeatherPulse x402 — Global Weather Forecast, 48h Daylight Windows, AQI & Climate Risk Radar",
+  "payTo": "0x240C74A953Fc04Fe8cD713c68b53e94d9b449F8C",
+  "network": "eip155:8453",
+  "sampleUrl": "https://weather.psyverse.fun/api/sample/forecast",
+  "resources": [
+    "https://weather.psyverse.fun/api/weather/forecast",
+    "https://weather.psyverse.fun/api/weather/air-quality",
+    "https://weather.psyverse.fun/api/weather/trip-risk",
+    "https://weather.psyverse.fun/api/weather/daylight-windows"
+  ],
+  "accepts": [
+    {
+      "scheme": "exact",
+      "network": "eip155:8453",
+      "amount": "2000",
+      "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+      "payTo": "0x240C74A953Fc04Fe8cD713c68b53e94d9b449F8C",
+      "maxTimeoutSeconds": 120,
+      "extra": {
+        "name": "USD Coin",
+        "version": "2",
+        "resource": "https://weather.psyverse.fun/api/weather/forecast",
+        "description": "Global current weather & 7-day WMO forecast ($0.002 Base USDC)"
+      }
+    }
+  ],
+  "endpoints": [
+    {
+      "method": "GET",
+      "url": "https://weather.psyverse.fun/api/weather/forecast",
+      "pricing": "$0.002 USDC (Base)",
+      "description": "Live global current weather & 7-day WMO forecast for any city or lat/lon via Open-Meteo ($0.002 Base USDC)",
+      "accepts": [
+        {
+          "scheme": "exact",
+          "network": "eip155:8453",
+          "amount": "2000",
+          "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+          "payTo": "0x240C74A953Fc04Fe8cD713c68b53e94d9b449F8C",
+          "maxTimeoutSeconds": 120,
+          "extra": {
+            "name": "USD Coin",
+            "version": "2",
+            "resource": "https://weather.psyverse.fun/api/weather/forecast",
+            "description": "Global current weather & 7-day WMO forecast ($0.002 Base USDC)"
+          }
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "url": "https://weather.psyverse.fun/api/weather/air-quality",
+      "pricing": "$0.002 USDC (Base)",
+      "description": "Live EPA US AQI, European AQI, PM2.5, PM10, Ozone, NO2 & UV index health advisory ($0.002 Base USDC)",
+      "accepts": [
+        {
+          "scheme": "exact",
+          "network": "eip155:8453",
+          "amount": "2000",
+          "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+          "payTo": "0x240C74A953Fc04Fe8cD713c68b53e94d9b449F8C",
+          "maxTimeoutSeconds": 120,
+          "extra": {
+            "name": "USD Coin",
+            "version": "2",
+            "resource": "https://weather.psyverse.fun/api/weather/air-quality",
+            "description": "Global US/EU AQI, PM2.5, Ozone & UV air-quality feed ($0.002 Base USDC)"
+          }
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "url": "https://weather.psyverse.fun/api/weather/trip-risk",
+      "pricing": "$0.003 USDC (Base)",
+      "description": "Unified 0-100 travel & logistics weather disruption score with AQI & 1-year climate anomaly ($0.003 Base USDC)",
+      "accepts": [
+        {
+          "scheme": "exact",
+          "network": "eip155:8453",
+          "amount": "3000",
+          "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+          "payTo": "0x240C74A953Fc04Fe8cD713c68b53e94d9b449F8C",
+          "maxTimeoutSeconds": 120,
+          "extra": {
+            "name": "USD Coin",
+            "version": "2",
+            "resource": "https://weather.psyverse.fun/api/weather/trip-risk",
+            "description": "0-100 weather & climate disruption score with historical anomaly ($0.003 Base USDC)"
+          }
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "url": "https://weather.psyverse.fun/api/weather/daylight-windows",
+      "pricing": "$0.003 USDC (Base)",
+      "description": "48-hour hourly forecast across 8 US hubs (384 hours, or custom cities) with lowest-rain consecutive daylight pairs per 24h block ($0.003 Base USDC)",
+      "accepts": [
+        {
+          "scheme": "exact",
+          "network": "eip155:8453",
+          "amount": "3000",
+          "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+          "payTo": "0x240C74A953Fc04Fe8cD713c68b53e94d9b449F8C",
+          "maxTimeoutSeconds": 120,
+          "extra": {
+            "name": "USD Coin",
+            "version": "2",
+            "resource": "https://weather.psyverse.fun/api/weather/daylight-windows",
+            "description": "48h multi-city forecast & lowest-rain consecutive daylight windows ($0.003 Base USDC)"
+          }
+        }
+      ]
+    }
+  ],
+  "discovery": {
+    "mcp": "https://weather.psyverse.fun/mcp",
+    "mcpManifest": "https://weather.psyverse.fun/.well-known/mcp.json",
+    "openapi": "https://weather.psyverse.fun/openapi.json",
+    "llms": "https://weather.psyverse.fun/llms.txt"
+  },
+  "hub": "https://sovereign-ai.psyverse.fun"
+}

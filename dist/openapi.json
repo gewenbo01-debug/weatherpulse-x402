@@ -1,0 +1,1942 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "WeatherPulse x402",
+    "version": "1.1.0",
+    "description": "Zero-API-key Open-Meteo global weather forecast, US/EU AQI air quality, UV index, 1-year historical anomaly, and 0-100 travel/logistics risk scoring via Base USDC x402 & MCP.",
+    "contact": {
+      "name": "Psyverse",
+      "url": "https://psyverse.fun/payment"
+    },
+    "x-guidance": "1. Test FREE /api/cities, /api/sample/forecast, /api/sample/air-quality, /api/sample/trip-risk, or /mcp first. 2. Paid x402 routes require EIP-3009 USDC on Base (eip155:8453) to 0x240C74A953Fc04Fe8cD713c68b53e94d9b449F8C via PAYMENT-SIGNATURE ($0.002-$0.003). 3. Query any global city name, custom lat/lon, or curated hub (tokyo, new-york, london, singapore, san-francisco, taipei, zurich, dubai, paris, sydney, seoul, frankfurt, hong-kong, los-angeles, chicago, miami, seattle, atlanta, denver, dallas). 4. Unlock the $19 WeatherPulse Climate Ops Kit ZIP via POST /api/verify-tx."
+  },
+  "servers": [
+    {
+      "url": "https://weather.psyverse.fun"
+    }
+  ],
+  "paths": {
+    "/api/health": {
+      "get": {
+        "operationId": "getHealth",
+        "summary": "Service health & paid endpoint metadata",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Healthy"
+          }
+        }
+      }
+    },
+    "/api/cities": {
+      "get": {
+        "operationId": "listCuratedCities",
+        "summary": "List 16 curated global cities (plus dynamic Open-Meteo geocoding for any city)",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Curated city coordinates"
+          }
+        }
+      }
+    },
+    "/api/sample/forecast": {
+      "get": {
+        "operationId": "sampleForecast",
+        "summary": "Free calibrated global weather forecast sample",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Sample forecast JSON",
+            "content": {
+              "application/json": {
+                "example": {
+                  "ok": true,
+                  "mode": "forecast",
+                  "sample": true,
+                  "provider": "Open-Meteo Forecast API (calibrated sample)",
+                  "location": {
+                    "name": "Tokyo",
+                    "country": "JP",
+                    "lat": 35.6762,
+                    "lon": 139.6503,
+                    "timezone": "Asia/Tokyo",
+                    "elevationM": 40,
+                    "source": "curated"
+                  },
+                  "current": {
+                    "time": "2026-12-17T09:00",
+                    "wmoCode": 1,
+                    "condition": "Mainly clear",
+                    "tempC": 11.4,
+                    "feelsLikeC": 9.2,
+                    "humidityPct": 54,
+                    "precipMm": 0,
+                    "windSpeedKmh": 12.6,
+                    "windGustsKmh": 22
+                  },
+                  "daily": [
+                    {
+                      "date": "2026-12-17",
+                      "wmoCode": 1,
+                      "condition": "Mainly clear",
+                      "tempMaxC": 13.8,
+                      "tempMinC": 4.9,
+                      "precipSumMm": 0,
+                      "precipProbMaxPct": 5,
+                      "windSpeedMaxKmh": 16.2,
+                      "windGustsMaxKmh": 28.4,
+                      "uvIndexMax": 3.1
+                    },
+                    {
+                      "date": "2026-12-18",
+                      "wmoCode": 2,
+                      "condition": "Partly cloudy",
+                      "tempMaxC": 12.9,
+                      "tempMinC": 5.4,
+                      "precipSumMm": 0.4,
+                      "precipProbMaxPct": 20,
+                      "windSpeedMaxKmh": 14.5,
+                      "windGustsMaxKmh": 24.1,
+                      "uvIndexMax": 2.8
+                    }
+                  ],
+                  "auditReceipt": {
+                    "algorithm": "sha256",
+                    "timestampUtc": "2026-12-22T17:57:11.881Z",
+                    "digest": "efeefdcf3800970775c546fa306fd6e1f0b9aaccfe2e865c696cfc918eab69a7"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/sample/air-quality": {
+      "get": {
+        "operationId": "sampleAirQuality",
+        "summary": "Free calibrated US/EU AQI & UV sample",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Sample air quality JSON",
+            "content": {
+              "application/json": {
+                "example": {
+                  "ok": true,
+                  "mode": "air-quality",
+                  "sample": true,
+                  "provider": "Open-Meteo Air Quality API (calibrated sample)",
+                  "location": {
+                    "name": "Tokyo",
+                    "country": "JP",
+                    "lat": 35.6762,
+                    "lon": 139.6503,
+                    "timezone": "Asia/Tokyo"
+                  },
+                  "airQuality": {
+                    "time": "2026-12-17T09:00",
+                    "usAqi": 34,
+                    "epaCategory": "Good",
+                    "europeanAqi": 26,
+                    "pm25UgM3": 8.2,
+                    "pm10UgM3": 14.1,
+                    "ozoneUgM3": 52,
+                    "no2UgM3": 19.4,
+                    "coUgM3": 240,
+                    "uvIndexNow": 2.4,
+                    "peakUsAqi24h": 41,
+                    "peakUv24h": 3.1
+                  },
+                  "auditReceipt": {
+                    "algorithm": "sha256",
+                    "timestampUtc": "2026-12-22T17:57:11.882Z",
+                    "digest": "4bc9a79f01dc358e37ca0eb648ca59bf5fe90df34946ce1fcf3f49876ab13994"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/sample/trip-risk": {
+      "get": {
+        "operationId": "sampleTripRisk",
+        "summary": "Free calibrated 0-100 travel/logistics weather risk sample",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Sample trip weather risk JSON",
+            "content": {
+              "application/json": {
+                "example": {
+                  "ok": true,
+                  "mode": "trip-risk",
+                  "sample": true,
+                  "provider": "Open-Meteo Forecast + Air Quality + Historical Archive (calibrated sample)",
+                  "location": {
+                    "name": "Tokyo",
+                    "country": "JP",
+                    "lat": 35.6762,
+                    "lon": 139.6503,
+                    "timezone": "Asia/Tokyo",
+                    "elevationM": 40,
+                    "source": "curated"
+                  },
+                  "current": {
+                    "time": "2026-12-17T09:00",
+                    "wmoCode": 1,
+                    "condition": "Mainly clear",
+                    "tempC": 11.4,
+                    "feelsLikeC": 9.2,
+                    "humidityPct": 54,
+                    "precipMm": 0,
+                    "windSpeedKmh": 12.6,
+                    "windGustsKmh": 22
+                  },
+                  "airQuality": {
+                    "time": "2026-12-17T09:00",
+                    "usAqi": 34,
+                    "epaCategory": "Good",
+                    "europeanAqi": 26,
+                    "pm25UgM3": 8.2,
+                    "pm10UgM3": 14.1,
+                    "ozoneUgM3": 52,
+                    "no2UgM3": 19.4,
+                    "coUgM3": 240,
+                    "uvIndexNow": 2.4,
+                    "peakUsAqi24h": 41,
+                    "peakUv24h": 3.1
+                  },
+                  "daily": [
+                    {
+                      "date": "2026-12-17",
+                      "wmoCode": 1,
+                      "condition": "Mainly clear",
+                      "tempMaxC": 13.8,
+                      "tempMinC": 4.9,
+                      "precipSumMm": 0,
+                      "precipProbMaxPct": 5,
+                      "windSpeedMaxKmh": 16.2,
+                      "windGustsMaxKmh": 28.4,
+                      "uvIndexMax": 3.1
+                    },
+                    {
+                      "date": "2026-12-18",
+                      "wmoCode": 2,
+                      "condition": "Partly cloudy",
+                      "tempMaxC": 12.9,
+                      "tempMinC": 5.4,
+                      "precipSumMm": 0.4,
+                      "precipProbMaxPct": 20,
+                      "windSpeedMaxKmh": 14.5,
+                      "windGustsMaxKmh": 24.1,
+                      "uvIndexMax": 2.8
+                    }
+                  ],
+                  "weatherRiskScore": 0,
+                  "riskTier": "LOW",
+                  "components": {
+                    "windGustRisk": 0,
+                    "precipRisk": 0,
+                    "heatColdStress": 0,
+                    "aqiPenalty": 0,
+                    "uvPenalty": 0
+                  },
+                  "climateAnomaly": {
+                    "referenceDate": "2025-12-17",
+                    "priorYearMaxC": 12.6,
+                    "priorYearMinC": 4.1,
+                    "todayMaxC": 13.8,
+                    "deltaMaxC": 1.2,
+                    "signal": "NEAR_BASELINE"
+                  },
+                  "advisory": "Favorable operating and travel conditions across forecast and air quality feeds.",
+                  "auditReceipt": {
+                    "algorithm": "sha256",
+                    "timestampUtc": "2026-12-22T17:57:11.883Z",
+                    "digest": "0812a843117328855c5527bad64d13ee5a3564bb47fd40edb005b03c0ed0546e"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/sample/daylight-windows": {
+      "get": {
+        "operationId": "sampleDaylightWindows",
+        "summary": "Free calibrated 8-city 48h daylight weather windows sample",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Sample 8-city 48h daylight windows JSON",
+            "content": {
+              "application/json": {
+                "example": {
+                  "ok": true,
+                  "mode": "daylight-windows",
+                  "sample": true,
+                  "provider": "Open-Meteo Hourly Forecast API (calibrated sample)",
+                  "cityCount": 8,
+                  "totalHourlyPoints": 384,
+                  "bestOverallCity": {
+                    "city": "Los Angeles",
+                    "block_1_0_24h": {
+                      "startUtc": "2026-12-23T16:00Z",
+                      "endUtc": "2026-12-23T17:00Z",
+                      "startLocal": "2026-12-23T11:00",
+                      "endLocal": "2026-12-23T12:00",
+                      "peakPrecipProbPct": 0,
+                      "avgPrecipProbPct": 0,
+                      "avgTempC": 19.4,
+                      "avgTempF": 66.9
+                    }
+                  },
+                  "cities": [
+                    {
+                      "location": {
+                        "name": "New York",
+                        "country": "US",
+                        "timezone": "America/New_York"
+                      },
+                      "hourlyPointsCount": 48,
+                      "bestDaylightPairs": {
+                        "block_1_0_24h": {
+                          "startUtc": "2026-12-23T16:00Z",
+                          "endUtc": "2026-12-23T17:00Z",
+                          "startLocal": "2026-12-23T11:00",
+                          "endLocal": "2026-12-23T12:00",
+                          "peakPrecipProbPct": 5,
+                          "avgPrecipProbPct": 5,
+                          "avgTempC": 6.2,
+                          "avgTempF": 43.2
+                        },
+                        "block_2_24_48h": {
+                          "startUtc": "2026-12-24T16:00Z",
+                          "endUtc": "2026-12-24T17:00Z",
+                          "startLocal": "2026-12-24T11:00",
+                          "endLocal": "2026-12-24T12:00",
+                          "peakPrecipProbPct": 10,
+                          "avgPrecipProbPct": 10,
+                          "avgTempC": 6.2,
+                          "avgTempF": 43.2
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "name": "Chicago",
+                        "country": "US",
+                        "timezone": "America/Chicago"
+                      },
+                      "hourlyPointsCount": 48,
+                      "bestDaylightPairs": {
+                        "block_1_0_24h": {
+                          "startUtc": "2026-12-23T16:00Z",
+                          "endUtc": "2026-12-23T17:00Z",
+                          "startLocal": "2026-12-23T11:00",
+                          "endLocal": "2026-12-23T12:00",
+                          "peakPrecipProbPct": 10,
+                          "avgPrecipProbPct": 10,
+                          "avgTempC": 2.8,
+                          "avgTempF": 37
+                        },
+                        "block_2_24_48h": {
+                          "startUtc": "2026-12-24T16:00Z",
+                          "endUtc": "2026-12-24T17:00Z",
+                          "startLocal": "2026-12-24T11:00",
+                          "endLocal": "2026-12-24T12:00",
+                          "peakPrecipProbPct": 15,
+                          "avgPrecipProbPct": 15,
+                          "avgTempC": 2.8,
+                          "avgTempF": 37
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "name": "Los Angeles",
+                        "country": "US",
+                        "timezone": "America/Los_Angeles"
+                      },
+                      "hourlyPointsCount": 48,
+                      "bestDaylightPairs": {
+                        "block_1_0_24h": {
+                          "startUtc": "2026-12-23T16:00Z",
+                          "endUtc": "2026-12-23T17:00Z",
+                          "startLocal": "2026-12-23T11:00",
+                          "endLocal": "2026-12-23T12:00",
+                          "peakPrecipProbPct": 0,
+                          "avgPrecipProbPct": 0,
+                          "avgTempC": 19.4,
+                          "avgTempF": 66.9
+                        },
+                        "block_2_24_48h": {
+                          "startUtc": "2026-12-24T16:00Z",
+                          "endUtc": "2026-12-24T17:00Z",
+                          "startLocal": "2026-12-24T11:00",
+                          "endLocal": "2026-12-24T12:00",
+                          "peakPrecipProbPct": 0,
+                          "avgPrecipProbPct": 0,
+                          "avgTempC": 19.4,
+                          "avgTempF": 66.9
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "name": "Seattle",
+                        "country": "US",
+                        "timezone": "America/Los_Angeles"
+                      },
+                      "hourlyPointsCount": 48,
+                      "bestDaylightPairs": {
+                        "block_1_0_24h": {
+                          "startUtc": "2026-12-23T16:00Z",
+                          "endUtc": "2026-12-23T17:00Z",
+                          "startLocal": "2026-12-23T11:00",
+                          "endLocal": "2026-12-23T12:00",
+                          "peakPrecipProbPct": 20,
+                          "avgPrecipProbPct": 20,
+                          "avgTempC": 8.1,
+                          "avgTempF": 46.6
+                        },
+                        "block_2_24_48h": {
+                          "startUtc": "2026-12-24T16:00Z",
+                          "endUtc": "2026-12-24T17:00Z",
+                          "startLocal": "2026-12-24T11:00",
+                          "endLocal": "2026-12-24T12:00",
+                          "peakPrecipProbPct": 25,
+                          "avgPrecipProbPct": 25,
+                          "avgTempC": 8.1,
+                          "avgTempF": 46.6
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "name": "Miami",
+                        "country": "US",
+                        "timezone": "America/New_York"
+                      },
+                      "hourlyPointsCount": 48,
+                      "bestDaylightPairs": {
+                        "block_1_0_24h": {
+                          "startUtc": "2026-12-23T16:00Z",
+                          "endUtc": "2026-12-23T17:00Z",
+                          "startLocal": "2026-12-23T11:00",
+                          "endLocal": "2026-12-23T12:00",
+                          "peakPrecipProbPct": 5,
+                          "avgPrecipProbPct": 5,
+                          "avgTempC": 24.5,
+                          "avgTempF": 76.1
+                        },
+                        "block_2_24_48h": {
+                          "startUtc": "2026-12-24T16:00Z",
+                          "endUtc": "2026-12-24T17:00Z",
+                          "startLocal": "2026-12-24T11:00",
+                          "endLocal": "2026-12-24T12:00",
+                          "peakPrecipProbPct": 5,
+                          "avgPrecipProbPct": 5,
+                          "avgTempC": 24.5,
+                          "avgTempF": 76.1
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "name": "Atlanta",
+                        "country": "US",
+                        "timezone": "America/New_York"
+                      },
+                      "hourlyPointsCount": 48,
+                      "bestDaylightPairs": {
+                        "block_1_0_24h": {
+                          "startUtc": "2026-12-23T16:00Z",
+                          "endUtc": "2026-12-23T17:00Z",
+                          "startLocal": "2026-12-23T11:00",
+                          "endLocal": "2026-12-23T12:00",
+                          "peakPrecipProbPct": 10,
+                          "avgPrecipProbPct": 10,
+                          "avgTempC": 12,
+                          "avgTempF": 53.6
+                        },
+                        "block_2_24_48h": {
+                          "startUtc": "2026-12-24T16:00Z",
+                          "endUtc": "2026-12-24T17:00Z",
+                          "startLocal": "2026-12-24T11:00",
+                          "endLocal": "2026-12-24T12:00",
+                          "peakPrecipProbPct": 10,
+                          "avgPrecipProbPct": 10,
+                          "avgTempC": 12,
+                          "avgTempF": 53.6
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "name": "Denver",
+                        "country": "US",
+                        "timezone": "America/Denver"
+                      },
+                      "hourlyPointsCount": 48,
+                      "bestDaylightPairs": {
+                        "block_1_0_24h": {
+                          "startUtc": "2026-12-23T16:00Z",
+                          "endUtc": "2026-12-23T17:00Z",
+                          "startLocal": "2026-12-23T11:00",
+                          "endLocal": "2026-12-23T12:00",
+                          "peakPrecipProbPct": 0,
+                          "avgPrecipProbPct": 0,
+                          "avgTempC": 5.5,
+                          "avgTempF": 41.9
+                        },
+                        "block_2_24_48h": {
+                          "startUtc": "2026-12-24T16:00Z",
+                          "endUtc": "2026-12-24T17:00Z",
+                          "startLocal": "2026-12-24T11:00",
+                          "endLocal": "2026-12-24T12:00",
+                          "peakPrecipProbPct": 5,
+                          "avgPrecipProbPct": 5,
+                          "avgTempC": 5.5,
+                          "avgTempF": 41.9
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "name": "Dallas",
+                        "country": "US",
+                        "timezone": "America/Chicago"
+                      },
+                      "hourlyPointsCount": 48,
+                      "bestDaylightPairs": {
+                        "block_1_0_24h": {
+                          "startUtc": "2026-12-23T16:00Z",
+                          "endUtc": "2026-12-23T17:00Z",
+                          "startLocal": "2026-12-23T11:00",
+                          "endLocal": "2026-12-23T12:00",
+                          "peakPrecipProbPct": 5,
+                          "avgPrecipProbPct": 5,
+                          "avgTempC": 14.8,
+                          "avgTempF": 58.6
+                        },
+                        "block_2_24_48h": {
+                          "startUtc": "2026-12-24T16:00Z",
+                          "endUtc": "2026-12-24T17:00Z",
+                          "startLocal": "2026-12-24T11:00",
+                          "endLocal": "2026-12-24T12:00",
+                          "peakPrecipProbPct": 5,
+                          "avgPrecipProbPct": 5,
+                          "avgTempC": 14.8,
+                          "avgTempF": 58.6
+                        }
+                      }
+                    }
+                  ],
+                  "auditReceipt": {
+                    "algorithm": "sha256",
+                    "timestampUtc": "2026-12-22T17:57:11.883Z",
+                    "digest": "a451eeb80d2b6b071a2c0cba92c8ea05da454a32e26543b5d228c8c8eacad515"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/weather/forecast": {
+      "get": {
+        "operationId": "getWeatherForecastX402",
+        "summary": "Live global current weather & 7-day WMO forecast ($0.002 Base USDC)",
+        "x-payment-info": {
+          "protocols": [
+            {
+              "x402": {
+                "network": "eip155:8453",
+                "asset": "USDC"
+              }
+            }
+          ],
+          "price": {
+            "mode": "fixed",
+            "amount": "0.002",
+            "currency": "USD"
+          }
+        },
+        "parameters": [
+          {
+            "name": "city",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "tokyo"
+            }
+          },
+          {
+            "name": "days",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "5"
+            }
+          },
+          {
+            "name": "lat",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "lon",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Normalized current & 7-day weather forecast",
+            "content": {
+              "application/json": {
+                "example": {
+                  "ok": true,
+                  "mode": "forecast",
+                  "sample": true,
+                  "provider": "Open-Meteo Forecast API (calibrated sample)",
+                  "location": {
+                    "name": "Tokyo",
+                    "country": "JP",
+                    "lat": 35.6762,
+                    "lon": 139.6503,
+                    "timezone": "Asia/Tokyo",
+                    "elevationM": 40,
+                    "source": "curated"
+                  },
+                  "current": {
+                    "time": "2026-12-17T09:00",
+                    "wmoCode": 1,
+                    "condition": "Mainly clear",
+                    "tempC": 11.4,
+                    "feelsLikeC": 9.2,
+                    "humidityPct": 54,
+                    "precipMm": 0,
+                    "windSpeedKmh": 12.6,
+                    "windGustsKmh": 22
+                  },
+                  "daily": [
+                    {
+                      "date": "2026-12-17",
+                      "wmoCode": 1,
+                      "condition": "Mainly clear",
+                      "tempMaxC": 13.8,
+                      "tempMinC": 4.9,
+                      "precipSumMm": 0,
+                      "precipProbMaxPct": 5,
+                      "windSpeedMaxKmh": 16.2,
+                      "windGustsMaxKmh": 28.4,
+                      "uvIndexMax": 3.1
+                    },
+                    {
+                      "date": "2026-12-18",
+                      "wmoCode": 2,
+                      "condition": "Partly cloudy",
+                      "tempMaxC": 12.9,
+                      "tempMinC": 5.4,
+                      "precipSumMm": 0.4,
+                      "precipProbMaxPct": 20,
+                      "windSpeedMaxKmh": 14.5,
+                      "windGustsMaxKmh": 24.1,
+                      "uvIndexMax": 2.8
+                    }
+                  ],
+                  "auditReceipt": {
+                    "algorithm": "sha256",
+                    "timestampUtc": "2026-12-22T17:57:11.883Z",
+                    "digest": "1bdcbc1458e589ef3d18e40c40031276a21d4948a00cc9eee06608a1b57815c8"
+                  }
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Payment Required (Base USDC x402)"
+          }
+        }
+      },
+      "post": {
+        "operationId": "postWeatherForecastX402",
+        "summary": "Live global current weather & 7-day WMO forecast via POST ($0.002 Base USDC)",
+        "x-payment-info": {
+          "protocols": [
+            {
+              "x402": {
+                "network": "eip155:8453",
+                "asset": "USDC"
+              }
+            }
+          ],
+          "price": {
+            "mode": "fixed",
+            "amount": "0.002",
+            "currency": "USD"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "city": {
+                    "type": "string",
+                    "default": "tokyo"
+                  },
+                  "days": {
+                    "type": "number",
+                    "default": 5
+                  },
+                  "lat": {
+                    "type": "number"
+                  },
+                  "lon": {
+                    "type": "number"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Normalized current & 7-day weather forecast",
+            "content": {
+              "application/json": {
+                "example": {
+                  "ok": true,
+                  "mode": "forecast",
+                  "sample": true,
+                  "provider": "Open-Meteo Forecast API (calibrated sample)",
+                  "location": {
+                    "name": "Tokyo",
+                    "country": "JP",
+                    "lat": 35.6762,
+                    "lon": 139.6503,
+                    "timezone": "Asia/Tokyo",
+                    "elevationM": 40,
+                    "source": "curated"
+                  },
+                  "current": {
+                    "time": "2026-12-17T09:00",
+                    "wmoCode": 1,
+                    "condition": "Mainly clear",
+                    "tempC": 11.4,
+                    "feelsLikeC": 9.2,
+                    "humidityPct": 54,
+                    "precipMm": 0,
+                    "windSpeedKmh": 12.6,
+                    "windGustsKmh": 22
+                  },
+                  "daily": [
+                    {
+                      "date": "2026-12-17",
+                      "wmoCode": 1,
+                      "condition": "Mainly clear",
+                      "tempMaxC": 13.8,
+                      "tempMinC": 4.9,
+                      "precipSumMm": 0,
+                      "precipProbMaxPct": 5,
+                      "windSpeedMaxKmh": 16.2,
+                      "windGustsMaxKmh": 28.4,
+                      "uvIndexMax": 3.1
+                    },
+                    {
+                      "date": "2026-12-18",
+                      "wmoCode": 2,
+                      "condition": "Partly cloudy",
+                      "tempMaxC": 12.9,
+                      "tempMinC": 5.4,
+                      "precipSumMm": 0.4,
+                      "precipProbMaxPct": 20,
+                      "windSpeedMaxKmh": 14.5,
+                      "windGustsMaxKmh": 24.1,
+                      "uvIndexMax": 2.8
+                    }
+                  ],
+                  "auditReceipt": {
+                    "algorithm": "sha256",
+                    "timestampUtc": "2026-12-22T17:57:11.883Z",
+                    "digest": "1bdcbc1458e589ef3d18e40c40031276a21d4948a00cc9eee06608a1b57815c8"
+                  }
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Payment Required (Base USDC x402)"
+          }
+        }
+      }
+    },
+    "/api/weather/air-quality": {
+      "get": {
+        "operationId": "getAirQualityX402",
+        "summary": "Live EPA US AQI, European AQI, PM2.5, Ozone, NO2 & UV index ($0.002 Base USDC)",
+        "x-payment-info": {
+          "protocols": [
+            {
+              "x402": {
+                "network": "eip155:8453",
+                "asset": "USDC"
+              }
+            }
+          ],
+          "price": {
+            "mode": "fixed",
+            "amount": "0.002",
+            "currency": "USD"
+          }
+        },
+        "parameters": [
+          {
+            "name": "city",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "tokyo"
+            }
+          },
+          {
+            "name": "days",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "3"
+            }
+          },
+          {
+            "name": "lat",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "lon",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Live air quality & UV telemetry",
+            "content": {
+              "application/json": {
+                "example": {
+                  "ok": true,
+                  "mode": "air-quality",
+                  "sample": true,
+                  "provider": "Open-Meteo Air Quality API (calibrated sample)",
+                  "location": {
+                    "name": "Tokyo",
+                    "country": "JP",
+                    "lat": 35.6762,
+                    "lon": 139.6503,
+                    "timezone": "Asia/Tokyo"
+                  },
+                  "airQuality": {
+                    "time": "2026-12-17T09:00",
+                    "usAqi": 34,
+                    "epaCategory": "Good",
+                    "europeanAqi": 26,
+                    "pm25UgM3": 8.2,
+                    "pm10UgM3": 14.1,
+                    "ozoneUgM3": 52,
+                    "no2UgM3": 19.4,
+                    "coUgM3": 240,
+                    "uvIndexNow": 2.4,
+                    "peakUsAqi24h": 41,
+                    "peakUv24h": 3.1
+                  },
+                  "auditReceipt": {
+                    "algorithm": "sha256",
+                    "timestampUtc": "2026-12-22T17:57:11.883Z",
+                    "digest": "ed273c2537fedeaec931cc9f7eea1591afe57973288bf7d8e38c1c2277651cb5"
+                  }
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Payment Required (Base USDC x402)"
+          }
+        }
+      },
+      "post": {
+        "operationId": "postAirQualityX402",
+        "summary": "Live EPA US AQI, PM2.5 & UV index via POST ($0.002 Base USDC)",
+        "x-payment-info": {
+          "protocols": [
+            {
+              "x402": {
+                "network": "eip155:8453",
+                "asset": "USDC"
+              }
+            }
+          ],
+          "price": {
+            "mode": "fixed",
+            "amount": "0.002",
+            "currency": "USD"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "city": {
+                    "type": "string",
+                    "default": "tokyo"
+                  },
+                  "days": {
+                    "type": "number",
+                    "default": 3
+                  },
+                  "lat": {
+                    "type": "number"
+                  },
+                  "lon": {
+                    "type": "number"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Live air quality & UV telemetry",
+            "content": {
+              "application/json": {
+                "example": {
+                  "ok": true,
+                  "mode": "air-quality",
+                  "sample": true,
+                  "provider": "Open-Meteo Air Quality API (calibrated sample)",
+                  "location": {
+                    "name": "Tokyo",
+                    "country": "JP",
+                    "lat": 35.6762,
+                    "lon": 139.6503,
+                    "timezone": "Asia/Tokyo"
+                  },
+                  "airQuality": {
+                    "time": "2026-12-17T09:00",
+                    "usAqi": 34,
+                    "epaCategory": "Good",
+                    "europeanAqi": 26,
+                    "pm25UgM3": 8.2,
+                    "pm10UgM3": 14.1,
+                    "ozoneUgM3": 52,
+                    "no2UgM3": 19.4,
+                    "coUgM3": 240,
+                    "uvIndexNow": 2.4,
+                    "peakUsAqi24h": 41,
+                    "peakUv24h": 3.1
+                  },
+                  "auditReceipt": {
+                    "algorithm": "sha256",
+                    "timestampUtc": "2026-12-22T17:57:11.883Z",
+                    "digest": "ed273c2537fedeaec931cc9f7eea1591afe57973288bf7d8e38c1c2277651cb5"
+                  }
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Payment Required (Base USDC x402)"
+          }
+        }
+      }
+    },
+    "/api/weather/trip-risk": {
+      "get": {
+        "operationId": "getTripWeatherRiskX402",
+        "summary": "0-100 travel/logistics weather risk score + AQI + 1-year anomaly ($0.003 Base USDC)",
+        "x-payment-info": {
+          "protocols": [
+            {
+              "x402": {
+                "network": "eip155:8453",
+                "asset": "USDC"
+              }
+            }
+          ],
+          "price": {
+            "mode": "fixed",
+            "amount": "0.003",
+            "currency": "USD"
+          }
+        },
+        "parameters": [
+          {
+            "name": "city",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "tokyo"
+            }
+          },
+          {
+            "name": "days",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "3"
+            }
+          },
+          {
+            "name": "lat",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "lon",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "0-100 weather disruption risk score and historical anomaly",
+            "content": {
+              "application/json": {
+                "example": {
+                  "ok": true,
+                  "mode": "trip-risk",
+                  "sample": true,
+                  "provider": "Open-Meteo Forecast + Air Quality + Historical Archive (calibrated sample)",
+                  "location": {
+                    "name": "Tokyo",
+                    "country": "JP",
+                    "lat": 35.6762,
+                    "lon": 139.6503,
+                    "timezone": "Asia/Tokyo",
+                    "elevationM": 40,
+                    "source": "curated"
+                  },
+                  "current": {
+                    "time": "2026-12-17T09:00",
+                    "wmoCode": 1,
+                    "condition": "Mainly clear",
+                    "tempC": 11.4,
+                    "feelsLikeC": 9.2,
+                    "humidityPct": 54,
+                    "precipMm": 0,
+                    "windSpeedKmh": 12.6,
+                    "windGustsKmh": 22
+                  },
+                  "airQuality": {
+                    "time": "2026-12-17T09:00",
+                    "usAqi": 34,
+                    "epaCategory": "Good",
+                    "europeanAqi": 26,
+                    "pm25UgM3": 8.2,
+                    "pm10UgM3": 14.1,
+                    "ozoneUgM3": 52,
+                    "no2UgM3": 19.4,
+                    "coUgM3": 240,
+                    "uvIndexNow": 2.4,
+                    "peakUsAqi24h": 41,
+                    "peakUv24h": 3.1
+                  },
+                  "daily": [
+                    {
+                      "date": "2026-12-17",
+                      "wmoCode": 1,
+                      "condition": "Mainly clear",
+                      "tempMaxC": 13.8,
+                      "tempMinC": 4.9,
+                      "precipSumMm": 0,
+                      "precipProbMaxPct": 5,
+                      "windSpeedMaxKmh": 16.2,
+                      "windGustsMaxKmh": 28.4,
+                      "uvIndexMax": 3.1
+                    },
+                    {
+                      "date": "2026-12-18",
+                      "wmoCode": 2,
+                      "condition": "Partly cloudy",
+                      "tempMaxC": 12.9,
+                      "tempMinC": 5.4,
+                      "precipSumMm": 0.4,
+                      "precipProbMaxPct": 20,
+                      "windSpeedMaxKmh": 14.5,
+                      "windGustsMaxKmh": 24.1,
+                      "uvIndexMax": 2.8
+                    }
+                  ],
+                  "weatherRiskScore": 0,
+                  "riskTier": "LOW",
+                  "components": {
+                    "windGustRisk": 0,
+                    "precipRisk": 0,
+                    "heatColdStress": 0,
+                    "aqiPenalty": 0,
+                    "uvPenalty": 0
+                  },
+                  "climateAnomaly": {
+                    "referenceDate": "2025-12-17",
+                    "priorYearMaxC": 12.6,
+                    "priorYearMinC": 4.1,
+                    "todayMaxC": 13.8,
+                    "deltaMaxC": 1.2,
+                    "signal": "NEAR_BASELINE"
+                  },
+                  "advisory": "Favorable operating and travel conditions across forecast and air quality feeds.",
+                  "auditReceipt": {
+                    "algorithm": "sha256",
+                    "timestampUtc": "2026-12-22T17:57:11.884Z",
+                    "digest": "af85fa4ae92b58463aee0bdf8e87d3488cbf922d66635dce2d9b9df2ea5fc3fa"
+                  }
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Payment Required (Base USDC x402)"
+          }
+        }
+      },
+      "post": {
+        "operationId": "postTripWeatherRiskX402",
+        "summary": "0-100 travel/logistics weather risk score via POST ($0.003 Base USDC)",
+        "x-payment-info": {
+          "protocols": [
+            {
+              "x402": {
+                "network": "eip155:8453",
+                "asset": "USDC"
+              }
+            }
+          ],
+          "price": {
+            "mode": "fixed",
+            "amount": "0.003",
+            "currency": "USD"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "city": {
+                    "type": "string",
+                    "default": "tokyo"
+                  },
+                  "days": {
+                    "type": "number",
+                    "default": 3
+                  },
+                  "lat": {
+                    "type": "number"
+                  },
+                  "lon": {
+                    "type": "number"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "0-100 weather disruption risk score and historical anomaly",
+            "content": {
+              "application/json": {
+                "example": {
+                  "ok": true,
+                  "mode": "trip-risk",
+                  "sample": true,
+                  "provider": "Open-Meteo Forecast + Air Quality + Historical Archive (calibrated sample)",
+                  "location": {
+                    "name": "Tokyo",
+                    "country": "JP",
+                    "lat": 35.6762,
+                    "lon": 139.6503,
+                    "timezone": "Asia/Tokyo",
+                    "elevationM": 40,
+                    "source": "curated"
+                  },
+                  "current": {
+                    "time": "2026-12-17T09:00",
+                    "wmoCode": 1,
+                    "condition": "Mainly clear",
+                    "tempC": 11.4,
+                    "feelsLikeC": 9.2,
+                    "humidityPct": 54,
+                    "precipMm": 0,
+                    "windSpeedKmh": 12.6,
+                    "windGustsKmh": 22
+                  },
+                  "airQuality": {
+                    "time": "2026-12-17T09:00",
+                    "usAqi": 34,
+                    "epaCategory": "Good",
+                    "europeanAqi": 26,
+                    "pm25UgM3": 8.2,
+                    "pm10UgM3": 14.1,
+                    "ozoneUgM3": 52,
+                    "no2UgM3": 19.4,
+                    "coUgM3": 240,
+                    "uvIndexNow": 2.4,
+                    "peakUsAqi24h": 41,
+                    "peakUv24h": 3.1
+                  },
+                  "daily": [
+                    {
+                      "date": "2026-12-17",
+                      "wmoCode": 1,
+                      "condition": "Mainly clear",
+                      "tempMaxC": 13.8,
+                      "tempMinC": 4.9,
+                      "precipSumMm": 0,
+                      "precipProbMaxPct": 5,
+                      "windSpeedMaxKmh": 16.2,
+                      "windGustsMaxKmh": 28.4,
+                      "uvIndexMax": 3.1
+                    },
+                    {
+                      "date": "2026-12-18",
+                      "wmoCode": 2,
+                      "condition": "Partly cloudy",
+                      "tempMaxC": 12.9,
+                      "tempMinC": 5.4,
+                      "precipSumMm": 0.4,
+                      "precipProbMaxPct": 20,
+                      "windSpeedMaxKmh": 14.5,
+                      "windGustsMaxKmh": 24.1,
+                      "uvIndexMax": 2.8
+                    }
+                  ],
+                  "weatherRiskScore": 0,
+                  "riskTier": "LOW",
+                  "components": {
+                    "windGustRisk": 0,
+                    "precipRisk": 0,
+                    "heatColdStress": 0,
+                    "aqiPenalty": 0,
+                    "uvPenalty": 0
+                  },
+                  "climateAnomaly": {
+                    "referenceDate": "2025-12-17",
+                    "priorYearMaxC": 12.6,
+                    "priorYearMinC": 4.1,
+                    "todayMaxC": 13.8,
+                    "deltaMaxC": 1.2,
+                    "signal": "NEAR_BASELINE"
+                  },
+                  "advisory": "Favorable operating and travel conditions across forecast and air quality feeds.",
+                  "auditReceipt": {
+                    "algorithm": "sha256",
+                    "timestampUtc": "2026-12-22T17:57:11.884Z",
+                    "digest": "af85fa4ae92b58463aee0bdf8e87d3488cbf922d66635dce2d9b9df2ea5fc3fa"
+                  }
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Payment Required (Base USDC x402)"
+          }
+        }
+      }
+    },
+    "/api/weather/daylight-windows": {
+      "get": {
+        "operationId": "getDaylightWindowsX402",
+        "summary": "48h multi-city forecast (8 US hubs default, 384h) + consecutive low-rain daylight pairs ($0.003 Base USDC)",
+        "x-payment-info": {
+          "protocols": [
+            {
+              "x402": {
+                "network": "eip155:8453",
+                "asset": "USDC"
+              }
+            }
+          ],
+          "price": {
+            "mode": "fixed",
+            "amount": "0.003",
+            "currency": "USD"
+          }
+        },
+        "parameters": [
+          {
+            "name": "cities",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "new-york,chicago,los-angeles,seattle,miami,atlanta,denver,dallas"
+            }
+          },
+          {
+            "name": "includeHourly",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "true"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "48h hourly forecasts and optimal consecutive daylight pairs per 24h block",
+            "content": {
+              "application/json": {
+                "example": {
+                  "ok": true,
+                  "mode": "daylight-windows",
+                  "sample": true,
+                  "provider": "Open-Meteo Hourly Forecast API (calibrated sample)",
+                  "cityCount": 8,
+                  "totalHourlyPoints": 384,
+                  "bestOverallCity": {
+                    "city": "Los Angeles",
+                    "block_1_0_24h": {
+                      "startUtc": "2026-12-23T16:00Z",
+                      "endUtc": "2026-12-23T17:00Z",
+                      "startLocal": "2026-12-23T11:00",
+                      "endLocal": "2026-12-23T12:00",
+                      "peakPrecipProbPct": 0,
+                      "avgPrecipProbPct": 0,
+                      "avgTempC": 19.4,
+                      "avgTempF": 66.9
+                    }
+                  },
+                  "cities": [
+                    {
+                      "location": {
+                        "name": "New York",
+                        "country": "US",
+                        "timezone": "America/New_York"
+                      },
+                      "hourlyPointsCount": 48,
+                      "bestDaylightPairs": {
+                        "block_1_0_24h": {
+                          "startUtc": "2026-12-23T16:00Z",
+                          "endUtc": "2026-12-23T17:00Z",
+                          "startLocal": "2026-12-23T11:00",
+                          "endLocal": "2026-12-23T12:00",
+                          "peakPrecipProbPct": 5,
+                          "avgPrecipProbPct": 5,
+                          "avgTempC": 6.2,
+                          "avgTempF": 43.2
+                        },
+                        "block_2_24_48h": {
+                          "startUtc": "2026-12-24T16:00Z",
+                          "endUtc": "2026-12-24T17:00Z",
+                          "startLocal": "2026-12-24T11:00",
+                          "endLocal": "2026-12-24T12:00",
+                          "peakPrecipProbPct": 10,
+                          "avgPrecipProbPct": 10,
+                          "avgTempC": 6.2,
+                          "avgTempF": 43.2
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "name": "Chicago",
+                        "country": "US",
+                        "timezone": "America/Chicago"
+                      },
+                      "hourlyPointsCount": 48,
+                      "bestDaylightPairs": {
+                        "block_1_0_24h": {
+                          "startUtc": "2026-12-23T16:00Z",
+                          "endUtc": "2026-12-23T17:00Z",
+                          "startLocal": "2026-12-23T11:00",
+                          "endLocal": "2026-12-23T12:00",
+                          "peakPrecipProbPct": 10,
+                          "avgPrecipProbPct": 10,
+                          "avgTempC": 2.8,
+                          "avgTempF": 37
+                        },
+                        "block_2_24_48h": {
+                          "startUtc": "2026-12-24T16:00Z",
+                          "endUtc": "2026-12-24T17:00Z",
+                          "startLocal": "2026-12-24T11:00",
+                          "endLocal": "2026-12-24T12:00",
+                          "peakPrecipProbPct": 15,
+                          "avgPrecipProbPct": 15,
+                          "avgTempC": 2.8,
+                          "avgTempF": 37
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "name": "Los Angeles",
+                        "country": "US",
+                        "timezone": "America/Los_Angeles"
+                      },
+                      "hourlyPointsCount": 48,
+                      "bestDaylightPairs": {
+                        "block_1_0_24h": {
+                          "startUtc": "2026-12-23T16:00Z",
+                          "endUtc": "2026-12-23T17:00Z",
+                          "startLocal": "2026-12-23T11:00",
+                          "endLocal": "2026-12-23T12:00",
+                          "peakPrecipProbPct": 0,
+                          "avgPrecipProbPct": 0,
+                          "avgTempC": 19.4,
+                          "avgTempF": 66.9
+                        },
+                        "block_2_24_48h": {
+                          "startUtc": "2026-12-24T16:00Z",
+                          "endUtc": "2026-12-24T17:00Z",
+                          "startLocal": "2026-12-24T11:00",
+                          "endLocal": "2026-12-24T12:00",
+                          "peakPrecipProbPct": 0,
+                          "avgPrecipProbPct": 0,
+                          "avgTempC": 19.4,
+                          "avgTempF": 66.9
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "name": "Seattle",
+                        "country": "US",
+                        "timezone": "America/Los_Angeles"
+                      },
+                      "hourlyPointsCount": 48,
+                      "bestDaylightPairs": {
+                        "block_1_0_24h": {
+                          "startUtc": "2026-12-23T16:00Z",
+                          "endUtc": "2026-12-23T17:00Z",
+                          "startLocal": "2026-12-23T11:00",
+                          "endLocal": "2026-12-23T12:00",
+                          "peakPrecipProbPct": 20,
+                          "avgPrecipProbPct": 20,
+                          "avgTempC": 8.1,
+                          "avgTempF": 46.6
+                        },
+                        "block_2_24_48h": {
+                          "startUtc": "2026-12-24T16:00Z",
+                          "endUtc": "2026-12-24T17:00Z",
+                          "startLocal": "2026-12-24T11:00",
+                          "endLocal": "2026-12-24T12:00",
+                          "peakPrecipProbPct": 25,
+                          "avgPrecipProbPct": 25,
+                          "avgTempC": 8.1,
+                          "avgTempF": 46.6
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "name": "Miami",
+                        "country": "US",
+                        "timezone": "America/New_York"
+                      },
+                      "hourlyPointsCount": 48,
+                      "bestDaylightPairs": {
+                        "block_1_0_24h": {
+                          "startUtc": "2026-12-23T16:00Z",
+                          "endUtc": "2026-12-23T17:00Z",
+                          "startLocal": "2026-12-23T11:00",
+                          "endLocal": "2026-12-23T12:00",
+                          "peakPrecipProbPct": 5,
+                          "avgPrecipProbPct": 5,
+                          "avgTempC": 24.5,
+                          "avgTempF": 76.1
+                        },
+                        "block_2_24_48h": {
+                          "startUtc": "2026-12-24T16:00Z",
+                          "endUtc": "2026-12-24T17:00Z",
+                          "startLocal": "2026-12-24T11:00",
+                          "endLocal": "2026-12-24T12:00",
+                          "peakPrecipProbPct": 5,
+                          "avgPrecipProbPct": 5,
+                          "avgTempC": 24.5,
+                          "avgTempF": 76.1
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "name": "Atlanta",
+                        "country": "US",
+                        "timezone": "America/New_York"
+                      },
+                      "hourlyPointsCount": 48,
+                      "bestDaylightPairs": {
+                        "block_1_0_24h": {
+                          "startUtc": "2026-12-23T16:00Z",
+                          "endUtc": "2026-12-23T17:00Z",
+                          "startLocal": "2026-12-23T11:00",
+                          "endLocal": "2026-12-23T12:00",
+                          "peakPrecipProbPct": 10,
+                          "avgPrecipProbPct": 10,
+                          "avgTempC": 12,
+                          "avgTempF": 53.6
+                        },
+                        "block_2_24_48h": {
+                          "startUtc": "2026-12-24T16:00Z",
+                          "endUtc": "2026-12-24T17:00Z",
+                          "startLocal": "2026-12-24T11:00",
+                          "endLocal": "2026-12-24T12:00",
+                          "peakPrecipProbPct": 10,
+                          "avgPrecipProbPct": 10,
+                          "avgTempC": 12,
+                          "avgTempF": 53.6
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "name": "Denver",
+                        "country": "US",
+                        "timezone": "America/Denver"
+                      },
+                      "hourlyPointsCount": 48,
+                      "bestDaylightPairs": {
+                        "block_1_0_24h": {
+                          "startUtc": "2026-12-23T16:00Z",
+                          "endUtc": "2026-12-23T17:00Z",
+                          "startLocal": "2026-12-23T11:00",
+                          "endLocal": "2026-12-23T12:00",
+                          "peakPrecipProbPct": 0,
+                          "avgPrecipProbPct": 0,
+                          "avgTempC": 5.5,
+                          "avgTempF": 41.9
+                        },
+                        "block_2_24_48h": {
+                          "startUtc": "2026-12-24T16:00Z",
+                          "endUtc": "2026-12-24T17:00Z",
+                          "startLocal": "2026-12-24T11:00",
+                          "endLocal": "2026-12-24T12:00",
+                          "peakPrecipProbPct": 5,
+                          "avgPrecipProbPct": 5,
+                          "avgTempC": 5.5,
+                          "avgTempF": 41.9
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "name": "Dallas",
+                        "country": "US",
+                        "timezone": "America/Chicago"
+                      },
+                      "hourlyPointsCount": 48,
+                      "bestDaylightPairs": {
+                        "block_1_0_24h": {
+                          "startUtc": "2026-12-23T16:00Z",
+                          "endUtc": "2026-12-23T17:00Z",
+                          "startLocal": "2026-12-23T11:00",
+                          "endLocal": "2026-12-23T12:00",
+                          "peakPrecipProbPct": 5,
+                          "avgPrecipProbPct": 5,
+                          "avgTempC": 14.8,
+                          "avgTempF": 58.6
+                        },
+                        "block_2_24_48h": {
+                          "startUtc": "2026-12-24T16:00Z",
+                          "endUtc": "2026-12-24T17:00Z",
+                          "startLocal": "2026-12-24T11:00",
+                          "endLocal": "2026-12-24T12:00",
+                          "peakPrecipProbPct": 5,
+                          "avgPrecipProbPct": 5,
+                          "avgTempC": 14.8,
+                          "avgTempF": 58.6
+                        }
+                      }
+                    }
+                  ],
+                  "auditReceipt": {
+                    "algorithm": "sha256",
+                    "timestampUtc": "2026-12-22T17:57:11.884Z",
+                    "digest": "2594a0ca5a0cafa3217dbb1cae7c52f9f528e07d8469a7d02a3e54000b47b2ef"
+                  }
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Payment Required (Base USDC x402)"
+          }
+        }
+      },
+      "post": {
+        "operationId": "postDaylightWindowsX402",
+        "summary": "48h multi-city forecast + consecutive low-rain daylight pairs via POST ($0.003 Base USDC)",
+        "x-payment-info": {
+          "protocols": [
+            {
+              "x402": {
+                "network": "eip155:8453",
+                "asset": "USDC"
+              }
+            }
+          ],
+          "price": {
+            "mode": "fixed",
+            "amount": "0.003",
+            "currency": "USD"
+          }
+        },
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "cities": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "includeHourly": {
+                    "type": "boolean",
+                    "default": true
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "48h hourly forecasts and optimal consecutive daylight pairs per 24h block",
+            "content": {
+              "application/json": {
+                "example": {
+                  "ok": true,
+                  "mode": "daylight-windows",
+                  "sample": true,
+                  "provider": "Open-Meteo Hourly Forecast API (calibrated sample)",
+                  "cityCount": 8,
+                  "totalHourlyPoints": 384,
+                  "bestOverallCity": {
+                    "city": "Los Angeles",
+                    "block_1_0_24h": {
+                      "startUtc": "2026-12-23T16:00Z",
+                      "endUtc": "2026-12-23T17:00Z",
+                      "startLocal": "2026-12-23T11:00",
+                      "endLocal": "2026-12-23T12:00",
+                      "peakPrecipProbPct": 0,
+                      "avgPrecipProbPct": 0,
+                      "avgTempC": 19.4,
+                      "avgTempF": 66.9
+                    }
+                  },
+                  "cities": [
+                    {
+                      "location": {
+                        "name": "New York",
+                        "country": "US",
+                        "timezone": "America/New_York"
+                      },
+                      "hourlyPointsCount": 48,
+                      "bestDaylightPairs": {
+                        "block_1_0_24h": {
+                          "startUtc": "2026-12-23T16:00Z",
+                          "endUtc": "2026-12-23T17:00Z",
+                          "startLocal": "2026-12-23T11:00",
+                          "endLocal": "2026-12-23T12:00",
+                          "peakPrecipProbPct": 5,
+                          "avgPrecipProbPct": 5,
+                          "avgTempC": 6.2,
+                          "avgTempF": 43.2
+                        },
+                        "block_2_24_48h": {
+                          "startUtc": "2026-12-24T16:00Z",
+                          "endUtc": "2026-12-24T17:00Z",
+                          "startLocal": "2026-12-24T11:00",
+                          "endLocal": "2026-12-24T12:00",
+                          "peakPrecipProbPct": 10,
+                          "avgPrecipProbPct": 10,
+                          "avgTempC": 6.2,
+                          "avgTempF": 43.2
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "name": "Chicago",
+                        "country": "US",
+                        "timezone": "America/Chicago"
+                      },
+                      "hourlyPointsCount": 48,
+                      "bestDaylightPairs": {
+                        "block_1_0_24h": {
+                          "startUtc": "2026-12-23T16:00Z",
+                          "endUtc": "2026-12-23T17:00Z",
+                          "startLocal": "2026-12-23T11:00",
+                          "endLocal": "2026-12-23T12:00",
+                          "peakPrecipProbPct": 10,
+                          "avgPrecipProbPct": 10,
+                          "avgTempC": 2.8,
+                          "avgTempF": 37
+                        },
+                        "block_2_24_48h": {
+                          "startUtc": "2026-12-24T16:00Z",
+                          "endUtc": "2026-12-24T17:00Z",
+                          "startLocal": "2026-12-24T11:00",
+                          "endLocal": "2026-12-24T12:00",
+                          "peakPrecipProbPct": 15,
+                          "avgPrecipProbPct": 15,
+                          "avgTempC": 2.8,
+                          "avgTempF": 37
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "name": "Los Angeles",
+                        "country": "US",
+                        "timezone": "America/Los_Angeles"
+                      },
+                      "hourlyPointsCount": 48,
+                      "bestDaylightPairs": {
+                        "block_1_0_24h": {
+                          "startUtc": "2026-12-23T16:00Z",
+                          "endUtc": "2026-12-23T17:00Z",
+                          "startLocal": "2026-12-23T11:00",
+                          "endLocal": "2026-12-23T12:00",
+                          "peakPrecipProbPct": 0,
+                          "avgPrecipProbPct": 0,
+                          "avgTempC": 19.4,
+                          "avgTempF": 66.9
+                        },
+                        "block_2_24_48h": {
+                          "startUtc": "2026-12-24T16:00Z",
+                          "endUtc": "2026-12-24T17:00Z",
+                          "startLocal": "2026-12-24T11:00",
+                          "endLocal": "2026-12-24T12:00",
+                          "peakPrecipProbPct": 0,
+                          "avgPrecipProbPct": 0,
+                          "avgTempC": 19.4,
+                          "avgTempF": 66.9
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "name": "Seattle",
+                        "country": "US",
+                        "timezone": "America/Los_Angeles"
+                      },
+                      "hourlyPointsCount": 48,
+                      "bestDaylightPairs": {
+                        "block_1_0_24h": {
+                          "startUtc": "2026-12-23T16:00Z",
+                          "endUtc": "2026-12-23T17:00Z",
+                          "startLocal": "2026-12-23T11:00",
+                          "endLocal": "2026-12-23T12:00",
+                          "peakPrecipProbPct": 20,
+                          "avgPrecipProbPct": 20,
+                          "avgTempC": 8.1,
+                          "avgTempF": 46.6
+                        },
+                        "block_2_24_48h": {
+                          "startUtc": "2026-12-24T16:00Z",
+                          "endUtc": "2026-12-24T17:00Z",
+                          "startLocal": "2026-12-24T11:00",
+                          "endLocal": "2026-12-24T12:00",
+                          "peakPrecipProbPct": 25,
+                          "avgPrecipProbPct": 25,
+                          "avgTempC": 8.1,
+                          "avgTempF": 46.6
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "name": "Miami",
+                        "country": "US",
+                        "timezone": "America/New_York"
+                      },
+                      "hourlyPointsCount": 48,
+                      "bestDaylightPairs": {
+                        "block_1_0_24h": {
+                          "startUtc": "2026-12-23T16:00Z",
+                          "endUtc": "2026-12-23T17:00Z",
+                          "startLocal": "2026-12-23T11:00",
+                          "endLocal": "2026-12-23T12:00",
+                          "peakPrecipProbPct": 5,
+                          "avgPrecipProbPct": 5,
+                          "avgTempC": 24.5,
+                          "avgTempF": 76.1
+                        },
+                        "block_2_24_48h": {
+                          "startUtc": "2026-12-24T16:00Z",
+                          "endUtc": "2026-12-24T17:00Z",
+                          "startLocal": "2026-12-24T11:00",
+                          "endLocal": "2026-12-24T12:00",
+                          "peakPrecipProbPct": 5,
+                          "avgPrecipProbPct": 5,
+                          "avgTempC": 24.5,
+                          "avgTempF": 76.1
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "name": "Atlanta",
+                        "country": "US",
+                        "timezone": "America/New_York"
+                      },
+                      "hourlyPointsCount": 48,
+                      "bestDaylightPairs": {
+                        "block_1_0_24h": {
+                          "startUtc": "2026-12-23T16:00Z",
+                          "endUtc": "2026-12-23T17:00Z",
+                          "startLocal": "2026-12-23T11:00",
+                          "endLocal": "2026-12-23T12:00",
+                          "peakPrecipProbPct": 10,
+                          "avgPrecipProbPct": 10,
+                          "avgTempC": 12,
+                          "avgTempF": 53.6
+                        },
+                        "block_2_24_48h": {
+                          "startUtc": "2026-12-24T16:00Z",
+                          "endUtc": "2026-12-24T17:00Z",
+                          "startLocal": "2026-12-24T11:00",
+                          "endLocal": "2026-12-24T12:00",
+                          "peakPrecipProbPct": 10,
+                          "avgPrecipProbPct": 10,
+                          "avgTempC": 12,
+                          "avgTempF": 53.6
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "name": "Denver",
+                        "country": "US",
+                        "timezone": "America/Denver"
+                      },
+                      "hourlyPointsCount": 48,
+                      "bestDaylightPairs": {
+                        "block_1_0_24h": {
+                          "startUtc": "2026-12-23T16:00Z",
+                          "endUtc": "2026-12-23T17:00Z",
+                          "startLocal": "2026-12-23T11:00",
+                          "endLocal": "2026-12-23T12:00",
+                          "peakPrecipProbPct": 0,
+                          "avgPrecipProbPct": 0,
+                          "avgTempC": 5.5,
+                          "avgTempF": 41.9
+                        },
+                        "block_2_24_48h": {
+                          "startUtc": "2026-12-24T16:00Z",
+                          "endUtc": "2026-12-24T17:00Z",
+                          "startLocal": "2026-12-24T11:00",
+                          "endLocal": "2026-12-24T12:00",
+                          "peakPrecipProbPct": 5,
+                          "avgPrecipProbPct": 5,
+                          "avgTempC": 5.5,
+                          "avgTempF": 41.9
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "name": "Dallas",
+                        "country": "US",
+                        "timezone": "America/Chicago"
+                      },
+                      "hourlyPointsCount": 48,
+                      "bestDaylightPairs": {
+                        "block_1_0_24h": {
+                          "startUtc": "2026-12-23T16:00Z",
+                          "endUtc": "2026-12-23T17:00Z",
+                          "startLocal": "2026-12-23T11:00",
+                          "endLocal": "2026-12-23T12:00",
+                          "peakPrecipProbPct": 5,
+                          "avgPrecipProbPct": 5,
+                          "avgTempC": 14.8,
+                          "avgTempF": 58.6
+                        },
+                        "block_2_24_48h": {
+                          "startUtc": "2026-12-24T16:00Z",
+                          "endUtc": "2026-12-24T17:00Z",
+                          "startLocal": "2026-12-24T11:00",
+                          "endLocal": "2026-12-24T12:00",
+                          "peakPrecipProbPct": 5,
+                          "avgPrecipProbPct": 5,
+                          "avgTempC": 14.8,
+                          "avgTempF": 58.6
+                        }
+                      }
+                    }
+                  ],
+                  "auditReceipt": {
+                    "algorithm": "sha256",
+                    "timestampUtc": "2026-12-22T17:57:11.884Z",
+                    "digest": "2594a0ca5a0cafa3217dbb1cae7c52f9f528e07d8469a7d02a3e54000b47b2ef"
+                  }
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Payment Required (Base USDC x402)"
+          }
+        }
+      }
+    },
+    "/mcp": {
+      "post": {
+        "operationId": "mcpEndpoint",
+        "summary": "Streamable HTTP MCP server (8 read-only tools)",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "JSON-RPC 2.0 MCP response"
+          }
+        }
+      }
+    }
+  }
+}

@@ -11,12 +11,15 @@ import {
 } from "./config.js";
 import {
   getSampleAirQuality,
+  getSampleDaylightWindows,
   getSampleForecast,
   getSampleTripRisk,
   runAirQuality,
+  runDaylightWindows,
   runTripWeatherRisk,
   runWeatherForecast,
   validateAirQualityParams,
+  validateDaylightWindowsParams,
   validateForecastParams,
 } from "./weatherEngine.js";
 import { buildPaymentRequiredBody, extractPaymentHeader, verifyAndSettleX402 } from "./x402.js";
@@ -157,6 +160,52 @@ const TOOL_LIST = [
       },
     },
   },
+  {
+    name: "find_daylight_weather_windows",
+    description:
+      "Compare 48-hour hourly forecasts across 8 default US cities (384h) or custom cities and extract consecutive lowest-rain daylight pairs per 24h block (or pass sample=true).",
+    annotations: {
+      title: "48h Daylight Weather Windows Finder",
+      readOnlyHint: true,
+      destructiveHint: false,
+      idempotentHint: true,
+      openWorldHint: true,
+    },
+    inputSchema: {
+      type: "object",
+      additionalProperties: false,
+      properties: {
+        cities: {
+          type: "array",
+          items: { type: "string" },
+          maxItems: 12,
+          description: "Optional list of up to 12 cities; omit for default 8 US hubs",
+        },
+        includeHourly: { type: "boolean", description: "Include 48 hourly rows per city (default true)" },
+        sample: { type: "boolean", description: "Return calibrated offline 8-city sample without network calls" },
+      },
+    },
+  },
+  {
+    name: "find_daylight_weather_windows_paid",
+    description:
+      "Paid x402 endpoint ($0.003 Base USDC): 48h multi-city hourly forecast + optimal consecutive daylight pairs per 24h block with SHA-256 auditReceipt.",
+    annotations: {
+      title: "Paid 48h Daylight Weather Windows (x402)",
+      readOnlyHint: true,
+      destructiveHint: false,
+      idempotentHint: true,
+      openWorldHint: true,
+    },
+    inputSchema: {
+      type: "object",
+      additionalProperties: false,
+      properties: {
+        cities: { type: "array", items: { type: "string" }, maxItems: 12 },
+        includeHourly: { type: "boolean" },
+      },
+    },
+  },
 ];
 
 export const MCP_TOOLS = TOOL_LIST;
@@ -248,6 +297,13 @@ export async function handleMcpRequest(rpc, { baseUrl = CANONICAL_URL, headers =
         return { jsonrpc: "2.0", id, result: toolResult(await runTripWeatherRisk(args)) };
       }
 
+      if (name === "find_daylight_weather_windows") {
+        if (args.sample) return { jsonrpc: "2.0", id, result: toolResult(getSampleDaylightWindows()) };
+        const chk = validateDaylightWindowsParams(args);
+        if (!chk.ok) return { jsonrpc: "2.0", id, result: toolResult({ error: chk.error }, true) };
+        return { jsonrpc: "2.0", id, result: toolResult(await runDaylightWindows(args)) };
+      }
+
       if (name === "get_weather_forecast_paid") {
         const res = await handlePaidMcpTool({
           args,
@@ -286,6 +342,20 @@ export async function handleMcpRequest(rpc, { baseUrl = CANONICAL_URL, headers =
           description: "0-100 travel/logistics weather risk score + 1-year anomaly ($0.003 Base USDC)",
           validateFn: (a) => validateForecastParams({ ...a, days: a.days ?? 3 }),
           runFn: () => runTripWeatherRisk(args),
+        });
+        return { jsonrpc: "2.0", id, result: res };
+      }
+
+      if (name === "find_daylight_weather_windows_paid") {
+        const res = await handlePaidMcpTool({
+          args,
+          headers,
+          baseUrl,
+          amountAtomic: PRICING.daylightWindowsAtomic,
+          pathName: "/api/weather/daylight-windows",
+          description: "48h multi-city hourly forecast & lowest-rain daylight windows ($0.003 Base USDC)",
+          validateFn: validateDaylightWindowsParams,
+          runFn: () => runDaylightWindows(args),
         });
         return { jsonrpc: "2.0", id, result: res };
       }

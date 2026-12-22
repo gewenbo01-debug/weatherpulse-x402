@@ -12,10 +12,14 @@ import {
   classifyUsAqi,
   computeTripWeatherRisk,
   describeWmoCode,
+  findBestDaylightPair,
   normalizeAirQualityPayload,
+  normalizeDaylightCityPayload,
   normalizeForecastPayload,
   resolveLocationTarget,
+  runDaylightWindows,
   validateAirQualityParams,
+  validateDaylightWindowsParams,
   validateForecastParams,
 } from "../src/weatherEngine.js";
 
@@ -142,7 +146,10 @@ test("HTTP router serves HTML/discovery/402-first/MCP/CLI endpoints cleanly", as
       "/robots.txt",
       "/badge.svg",
       "/report",
+      "/report?mode=daylight-windows",
+      "/api/sample/daylight-windows",
       "/guides/zero-key-global-weather-api-for-ai-agents",
+      "/guides/48h-us-daylight-weather-windows-api",
     ]) {
       const r = await fetch(`${base}${p}`);
       assert.equal(r.status, 200, `${p} expected 200, got ${r.status}`);
@@ -150,11 +157,17 @@ test("HTTP router serves HTML/discovery/402-first/MCP/CLI endpoints cleanly", as
       assert.equal(rh.status, 200, `HEAD ${p} expected 200, got ${rh.status}`);
     }
 
-    for (const paid of ["/api/weather/forecast", "/api/weather/air-quality", "/api/weather/trip-risk"]) {
+    for (const paid of [
+      "/api/weather/forecast",
+      "/api/weather/air-quality",
+      "/api/weather/trip-risk",
+      "/api/weather/daylight-windows",
+    ]) {
       const r = await fetch(`${base}${paid}`);
       assert.equal(r.status, 402, `${paid} expected 402`);
       const hdr = r.headers.get("payment-required");
       assert.ok(hdr, `${paid} missing PAYMENT-REQUIRED header`);
+      assert.ok(hdr.length <= 8192, `${paid} PAYMENT-REQUIRED header exceeds 8192 bytes`);
       const body = await r.json();
       assert.equal(body.accepts[0].payTo, PAY_TO_ADDRESS);
       assert.ok(body.extensions?.bazaar?.schema?.properties?.input);
@@ -172,10 +185,25 @@ test("HTTP router serves HTML/discovery/402-first/MCP/CLI endpoints cleanly", as
     });
     assert.equal(mcpList.status, 200);
     const listJson = await mcpList.json();
-    assert.equal(listJson.result.tools.length, 6);
+    assert.equal(listJson.result.tools.length, 8);
     for (const t of listJson.result.tools) {
       assert.equal(t.annotations.readOnlyHint, true);
     }
+
+    const dwCall = await fetch(`${base}/mcp`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        jsonrpc: "2.0",
+        id: 22,
+        method: "tools/call",
+        params: { name: "find_daylight_weather_windows", arguments: { sample: true } },
+      }),
+    });
+    const dwParsed = JSON.parse((await dwCall.json()).result.content[0].text);
+    assert.equal(dwParsed.ok, true);
+    assert.equal(dwParsed.cityCount, 8);
+    assert.equal(dwParsed.totalHourlyPoints, 384);
 
     const mcpCall = await fetch(`${base}/mcp`, {
       method: "POST",
@@ -210,4 +238,60 @@ test("HTTP router serves HTML/discovery/402-first/MCP/CLI endpoints cleanly", as
   } finally {
     server.close();
   }
+});
+
+test("daylight-windows optimizer handles 8 default US cities (384h), UTC conversion, and null fallback", async () => {
+  const def = validateDaylightWindowsParams({});
+  assert.equal(def.ok, true);
+  assert.equal(def.cities.length, 8);
+  assert.equal(validateDaylightWindowsParams({ cities: Array(13).fill("tokyo") }).ok, false);
+
+  assert.equal(
+    findBestDaylightPair([
+      { isDaylight: false, precipProbPct: 0 },
+      { isDaylight: true, precipProbPct: 10 },
+      { isDaylight: false, precipProbPct: 0 },
+    ]),
+    null
+  );
+
+  const times = Array.from({ length: 48 }, (_, i) => {
+    const day = i < 24 ? "23" : "24";
+    const hr = String(i % 24).padStart(2, "0");
+    return `2026-12-${day}T${hr}:00`;
+  });
+  const hourly = {
+    time: times,
+    temperature_2m: times.map((_, i) => 10 + (i % 5)),
+    precipitation_probability: times.map((_, i) => (i === 11 || i === 12 ? 5 : i === 35 || i === 36 ? 0 : 40)),
+    weather_code: times.map(() => 1),
+    wind_speed_10m: times.map(() => 12),
+    is_day: times.map((_, i) => ((i % 24) >= 8 && (i % 24) <= 16 ? 1 : 0)),
+  };
+  const payload = normalizeDaylightCityPayload(
+    { latitude: 40.71, longitude: -74.01, timezone: "America/New_York", utc_offset_seconds: -18000, hourly },
+    { name: "New York", country: "US", lat: 40.7128, lon: -74.006, timezone: "America/New_York" }
+  );
+  assert.equal(payload.hourlyPointsCount, 48);
+  assert.equal(payload.hourly[0].utcTime, "2026-12-23T05:00Z");
+  assert.equal(payload.hourly[0].tempF, 50);
+  assert.equal(payload.bestDaylightPairs.block_1_0_24h.startLocal, "2026-12-23T11:00");
+  assert.equal(payload.bestDaylightPairs.block_1_0_24h.peakPrecipProbPct, 5);
+  assert.equal(payload.bestDaylightPairs.block_2_24_48h.peakPrecipProbPct, 0);
+
+  const mockFetch = async () => ({
+    ok: true,
+    status: 200,
+    json: async () => ({
+      latitude: 40.71,
+      longitude: -74.01,
+      timezone: "America/New_York",
+      utc_offset_seconds: -18000,
+      hourly,
+    }),
+  });
+  const out = await runDaylightWindows({}, mockFetch);
+  assert.equal(out.ok, true);
+  assert.equal(out.cityCount, 8);
+  assert.equal(out.totalHourlyPoints, 384);
 });

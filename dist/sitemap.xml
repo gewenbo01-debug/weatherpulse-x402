@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://weather.psyverse.fun/</loc></url>
+  <url><loc>https://weather.psyverse.fun/report</loc></url>
+  <url><loc>https://weather.psyverse.fun/guides/zero-key-global-weather-api-for-ai-agents</loc></url>
+  <url><loc>https://weather.psyverse.fun/guides/air-quality-pm25-us-aqi-uv-index-guide</loc></url>
+  <url><loc>https://weather.psyverse.fun/guides/deterministic-trip-weather-risk-scoring</loc></url>
+  <url><loc>https://weather.psyverse.fun/guides/open-meteo-wmo-weather-codes-reference</loc></url>
+  <url><loc>https://weather.psyverse.fun/guides/x402-micropayments-vs-monthly-weather-saas</loc></url>
+  <url><loc>https://weather.psyverse.fun/guides/48h-us-daylight-weather-windows-api</loc></url>
+</urlset>

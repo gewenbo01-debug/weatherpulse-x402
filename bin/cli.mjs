@@ -8,9 +8,11 @@ import { CANONICAL_URL, DEFAULT_CITY_SLUG } from "../src/config.js";
 import { handleMcpRequest } from "../src/mcp.js";
 import {
   getSampleAirQuality,
+  getSampleDaylightWindows,
   getSampleForecast,
   getSampleTripRisk,
   runAirQuality,
+  runDaylightWindows,
   runTripWeatherRisk,
   runWeatherForecast,
 } from "../src/weatherEngine.js";
@@ -39,18 +41,31 @@ async function main() {
     return;
   }
 
-  if (args.includes("--sample")) {
+  if (args.includes("--sample") && !args.includes("--daylight-windows")) {
     console.log(
       JSON.stringify(
         {
           forecast: getSampleForecast(),
           airQuality: getSampleAirQuality(),
           tripRisk: getSampleTripRisk(),
+          daylightWindows: getSampleDaylightWindows(),
         },
         null,
         2
       )
     );
+    return;
+  }
+
+  const dwIdx = args.indexOf("--daylight-windows");
+  if (dwIdx >= 0) {
+    if (args.includes("--sample")) {
+      console.log(JSON.stringify(getSampleDaylightWindows(), null, 2));
+      return;
+    }
+    const cities =
+      args[dwIdx + 1] && !args[dwIdx + 1].startsWith("--") ? args[dwIdx + 1] : undefined;
+    console.log(JSON.stringify(await runDaylightWindows({ cities }), null, 2));
     return;
   }
 
@@ -83,6 +98,7 @@ Usage:
   weatherpulse-x402 --forecast [city] [days]
   weatherpulse-x402 --air [city]
   weatherpulse-x402 --risk [city] [days]
+  weatherpulse-x402 --daylight-windows [city1,city2,...] [--sample]
   weatherpulse-x402 --stdio`);
 }
 

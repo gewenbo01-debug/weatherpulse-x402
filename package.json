@@ -1,7 +1,7 @@
 {
   "name": "weatherpulse-x402",
-  "version": "1.0.0",
-  "description": "Zero-API-key global weather forecast, US/EU AQI air quality, UV index, historical climate anomaly, and 0-100 travel/logistics risk scoring for AI agents via Base USDC x402 & MCP.",
+  "version": "1.1.0",
+  "description": "Zero-API-key global weather forecast, 48h multi-city daylight windows, US/EU AQI air quality, UV index, historical climate anomaly, and 0-100 travel/logistics risk scoring for AI agents via Base USDC x402 & MCP.",
   "type": "module",
   "main": "server.js",
   "bin": {

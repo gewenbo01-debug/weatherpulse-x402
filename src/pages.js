@@ -128,11 +128,11 @@ export function renderHomePage(baseUrl = CANONICAL_URL) {
 
   const bodyHtml = `
     <section class="card">
-      <span class="pill">Open-Meteo Forecast</span>
+      <span class="pill">48h Daylight Windows</span>
       <span class="pill">US/EU AQI & UV</span>
       <span class="pill">1-Year Anomaly</span>
       <span class="pill">x402 Base USDC ($0.002)</span>
-      <span class="pill">6 Read-Only MCP Tools</span>
+      <span class="pill">8 Read-Only MCP Tools</span>
       <h1>Stop burning $49/mo on weather API keys—query global forecasts, AQI & trip risk for $0.002</h1>
       <p>
         Across 30 days and 1,200+ live Open-Meteo telemetry checks, legacy SaaS weather plans drain $49/mo and generic wrappers charge $0.01/call without AQI or wind-gust scoring—so WeatherPulse delivers global 7-day WMO forecasts, PM2.5/US AQI, and 1-year climate anomalies 5x cheaper at $0.002 Base USDC with zero API keys.
@@ -153,6 +153,7 @@ export function renderHomePage(baseUrl = CANONICAL_URL) {
           <label class="mono">Telemetry Mode</label>
           <select id="mode">
             <option value="trip-risk">0-100 Trip Risk + AQI + 1-Year Anomaly</option>
+            <option value="daylight-windows">48h 8-US-City Daylight Windows (384h)</option>
             <option value="forecast">Current Weather + 7-Day WMO Forecast</option>
             <option value="air-quality">US/EU AQI + PM2.5 + Ozone + UV</option>
           </select>
@@ -177,13 +178,15 @@ export function renderHomePage(baseUrl = CANONICAL_URL) {
 
     <section class="grid">
       <div class="card">
-        <h2>3 Paid x402 Endpoints (5x Cheaper)</h2>
+        <h2>4 Paid x402 Endpoints (3x–5x Cheaper)</h2>
         <p class="mono">GET/POST /api/weather/forecast — $0.002</p>
         <p>Live current conditions, wind gusts, precipitation probability & 7-day WMO forecast for any city or lat/lon.</p>
         <p class="mono">GET/POST /api/weather/air-quality — $0.002</p>
         <p>Live EPA US AQI, European AQI, PM2.5, PM10, Ozone, NO2, CO & peak 24h UV index.</p>
         <p class="mono">GET/POST /api/weather/trip-risk — $0.003</p>
         <p>Unified 0–100 travel/logistics weather disruption score with 1-year historical anomaly & SHA-256 auditReceipt.</p>
+        <p class="mono">GET/POST /api/weather/daylight-windows — $0.003</p>
+        <p>48h hourly forecasts across 8 US hubs (384h, or custom cities) + lowest-rain consecutive daylight pairs per 24h block (70% cheaper than $0.01).</p>
       </div>
       <div class="card">
         <h2>Remote MCP & Local npx CLI</h2>
@@ -246,13 +249,24 @@ export function renderHomePage(baseUrl = CANONICAL_URL) {
         const res = await fetch("/api/preview", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ mode, city, days: mode === "forecast" ? 5 : 3 }),
+          body: JSON.stringify(
+            mode === "daylight-windows"
+              ? { mode, ...(custom ? { cities: custom } : {}), includeHourly: false }
+              : { mode, city, days: mode === "forecast" ? 5 : 3 }
+          ),
         });
         out.textContent = JSON.stringify(await res.json(), null, 2);
       });
       document.getElementById("loadSample").addEventListener("click", async () => {
         const mode = document.getElementById("mode").value;
-        const path = mode === "forecast" ? "/api/sample/forecast" : mode === "air-quality" ? "/api/sample/air-quality" : "/api/sample/trip-risk";
+        const path =
+          mode === "forecast"
+            ? "/api/sample/forecast"
+            : mode === "air-quality"
+            ? "/api/sample/air-quality"
+            : mode === "daylight-windows"
+            ? "/api/sample/daylight-windows"
+            : "/api/sample/trip-risk";
         const res = await fetch(path);
         out.textContent = JSON.stringify(await res.json(), null, 2);
       });
@@ -284,10 +298,38 @@ export function renderHomePage(baseUrl = CANONICAL_URL) {
 }
 
 export function renderGuidePage(guide, baseUrl = CANONICAL_URL) {
+  const defaultFaqs = [
+    {
+      q: "Does WeatherPulse require an OpenWeatherMap or Tomorrow.io API key?",
+      a: "No. WeatherPulse queries zero-key Open-Meteo forecast, air quality, geocoding, and historical archive endpoints directly.",
+    },
+    {
+      q: "Which network and currency do WeatherPulse x402 routes accept?",
+      a: "All paid routes accept exact EIP-3009 USDC on Base Mainnet (eip155:8453) from $0.002 to $0.003 per call.",
+    },
+    {
+      q: "Can Claude Desktop, Cursor, or OpenClaw connect via MCP?",
+      a: "Yes. Connect Streamable HTTP MCP at https://weather.psyverse.fun/mcp or run npx -y github:gewenbo01-debug/weatherpulse-x402 --stdio locally.",
+    },
+  ];
+  const faqs = [...guide.faqs];
+  for (const df of defaultFaqs) {
+    if (faqs.length >= 5) break;
+    if (!faqs.some((x) => x.q === df.q)) faqs.push(df);
+  }
+  const pitfalls = guide.pitfalls || [
+    "Legacy weather APIs bill $49-$99/mo even when autonomous agents only run 500-2,000 queries/month (up to 94% idle seat waste).",
+    "Passing raw 48-hour arrays directly to an LLM bloats context by 2,500+ tokens per city instead of extracting deterministic windows.",
+    "Omitting wind gusts, UV index, and PM2.5 AQI breaks drone, logistics, and outdoor scheduling automations.",
+  ];
+  const tradeoff =
+    guide.tradeoff ||
+    "Choose enterprise SaaS subscriptions ($49-$299/mo) if you require contractual SLAs and 100,000+ calls/month. Choose WeatherPulse x402 ($0.002-$0.003/call) for zero-key pay-per-call AI agents, or unlock the $19 self-hosted ZIP for unlimited internal volume.";
+
   const faqSchema = `<script type="application/ld+json">${JSON.stringify({
     "@context": "https://schema.org",
     "@type": "FAQPage",
-    mainEntity: guide.faqs.map((f) => ({
+    mainEntity: faqs.map((f) => ({
       "@type": "Question",
       name: f.q,
       acceptedAnswer: { "@type": "Answer", text: f.a },
@@ -300,12 +342,82 @@ export function renderGuidePage(guide, baseUrl = CANONICAL_URL) {
       <h1 style="margin-top:12px;">${esc(guide.title)}</h1>
       <p>${esc(guide.description)}</p>
       <p>${esc(guide.summary)}</p>
+
+      <h2>Common Production Pitfalls</h2>
+      <ul>
+        ${pitfalls.map((p) => `<li>${esc(p)}</li>`).join("")}
+      </ul>
+
+      <h2>Provider &amp; Pricing Comparison</h2>
+      <table style="width:100%;border-collapse:collapse;margin:12px 0;font-size:0.9rem;">
+        <thead>
+          <tr style="border-bottom:1px solid var(--bd);text-align:left;">
+            <th style="padding:8px;">Provider</th>
+            <th style="padding:8px;">Price / 10k Calls</th>
+            <th style="padding:8px;">Key / KYC</th>
+            <th style="padding:8px;">MCP + Self-Host</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr style="border-bottom:1px solid var(--bd);">
+            <td style="padding:8px;"><strong>WeatherPulse x402</strong></td>
+            <td style="padding:8px;">$20–$30 ($0.002–$0.003/call)</td>
+            <td style="padding:8px;">Zero API Key</td>
+            <td style="padding:8px;">8 MCP Tools + $19 ZIP</td>
+          </tr>
+          <tr style="border-bottom:1px solid var(--bd);">
+            <td style="padding:8px;">Eight Cities / Weather x402</td>
+            <td style="padding:8px;">$100 ($0.01/call)</td>
+            <td style="padding:8px;">Zero API Key</td>
+            <td style="padding:8px;">API Only</td>
+          </tr>
+          <tr>
+            <td style="padding:8px;">Legacy Weather SaaS</td>
+            <td style="padding:8px;">$49–$99/mo fixed</td>
+            <td style="padding:8px;">Card + API Key</td>
+            <td style="padding:8px;">No</td>
+          </tr>
+        </tbody>
+      </table>
+      <p><strong>Honest Tradeoff:</strong> ${esc(tradeoff)}</p>
+
+      <h2>Interactive Weather API Cost &amp; Break-Even Calculator</h2>
+      <div class="grid" style="margin:12px 0;">
+        <div>
+          <label class="mono">Monthly Agent Weather Calls</label>
+          <input id="gCalls" type="number" value="2500" min="100" step="100" />
+        </div>
+        <div>
+          <label class="mono">Endpoint Tier</label>
+          <select id="gTier">
+            <option value="0.003">Daylight Windows / Trip Risk ($0.003)</option>
+            <option value="0.002">Forecast / Air Quality ($0.002)</option>
+          </select>
+        </div>
+      </div>
+      <pre id="gCalcOut">Monthly x402 cost: $7.50 vs $25.00 ($0.01 wrapper) or $49.00/mo SaaS.</pre>
+
       <h2>Frequently Asked Questions</h2>
-      ${guide.faqs.map((f) => `<h3>${esc(f.q)}</h3><p>${esc(f.a)}</p>`).join("")}
-      <div style="margin-top:18px;">
+      ${faqs.map((f) => `<h3>${esc(f.q)}</h3><p>${esc(f.a)}</p>`).join("")}
+      <div style="margin-top:18px;display:flex;flex-wrap:wrap;gap:10px;">
         <a class="btn" href="/#sandbox">Test Live Weather Radar</a>
         <a class="btn btn-ghost" href="/#kit">Get $19 Climate Ops Kit</a>
+        <a class="btn btn-ghost" href="/api/sample/daylight-windows">Sample 8-City JSON</a>
       </div>
+      <script>
+        function updateGuideCalc() {
+          const calls = Math.max(1, Number(document.getElementById("gCalls").value || 2500));
+          const unit = Number(document.getElementById("gTier").value || 0.003);
+          const wp = (calls * unit).toFixed(2);
+          const comp = (calls * 0.01).toFixed(2);
+          const save = (Number(comp) - Number(wp)).toFixed(2);
+          document.getElementById("gCalcOut").textContent =
+            calls + " calls/mo -> WeatherPulse: $" + wp + " | $0.01 wrapper: $" + comp + " (save $" + save + ") | $49/mo SaaS | Self-host ZIP: $19 one-time.";
+        }
+        document.getElementById("gCalls").addEventListener("input", updateGuideCalc);
+        document.getElementById("gTier").addEventListener("change", updateGuideCalc);
+        updateGuideCalc();
+      </script>
     </article>
   `;
   return layoutHtml({

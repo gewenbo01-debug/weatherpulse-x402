@@ -1,0 +1,55 @@
+{
+  "name": "weatherpulse-x402",
+  "displayName": "WeatherPulse x402",
+  "version": "1.1.0",
+  "description": "Zero-API-key global weather forecasts, US/EU AQI air quality, UV index, 1-year climate anomaly & 0-100 travel/logistics weather risk scoring.",
+  "url": "https://weather.psyverse.fun",
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://weather.psyverse.fun/mcp"
+    }
+  ],
+  "x402": {
+    "network": "eip155:8453",
+    "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+    "payTo": "0x240C74A953Fc04Fe8cD713c68b53e94d9b449F8C",
+    "endpoints": [
+      {
+        "path": "/api/weather/forecast",
+        "method": "GET",
+        "priceUsd": "0.002",
+        "amountAtomic": "2000"
+      },
+      {
+        "path": "/api/weather/air-quality",
+        "method": "GET",
+        "priceUsd": "0.002",
+        "amountAtomic": "2000"
+      },
+      {
+        "path": "/api/weather/trip-risk",
+        "method": "GET",
+        "priceUsd": "0.003",
+        "amountAtomic": "3000"
+      },
+      {
+        "path": "/api/weather/daylight-windows",
+        "method": "GET",
+        "priceUsd": "0.003",
+        "amountAtomic": "3000"
+      }
+    ]
+  },
+  "freeEndpoints": [
+    "/api/health",
+    "/api/cities",
+    "/api/sample/forecast",
+    "/api/sample/air-quality",
+    "/api/sample/trip-risk",
+    "/api/sample/daylight-windows",
+    "/api/sample-kit",
+    "/mcp"
+  ],
+  "repository": "https://github.com/gewenbo01-debug/weatherpulse-x402"
+}

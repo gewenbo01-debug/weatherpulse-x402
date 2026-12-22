@@ -4,7 +4,7 @@
 
 export const SERVICE_ID = "weatherpulse-x402";
 export const SERVICE_NAME = "WeatherPulse x402";
-export const SERVICE_VERSION = "1.0.0";
+export const SERVICE_VERSION = "1.1.0";
 export const CANONICAL_URL = "https://weather.psyverse.fun";
 export const GITHUB_REPO_URL = "https://github.com/gewenbo01-debug/weatherpulse-x402";
 export const GLAMA_CONNECTOR_URL =
@@ -26,6 +26,7 @@ export const PRICING = {
   forecastAtomic: "2000", // $0.002 USDC on Base
   airQualityAtomic: "2000", // $0.002 USDC on Base
   tripRiskAtomic: "3000", // $0.003 USDC on Base
+  daylightWindowsAtomic: "3000", // $0.003 USDC on Base (vs $0.01 Eight Cities)
   kitUsd: 19,
   kitAtomic: 19_000_000,
 };
@@ -54,7 +55,22 @@ export const CURATED_CITIES = {
   "los-angeles": { name: "Los Angeles", country: "US", lat: 34.0522, lon: -118.2437, timezone: "America/Los_Angeles" },
   chicago: { name: "Chicago", country: "US", lat: 41.8781, lon: -87.6298, timezone: "America/Chicago" },
   miami: { name: "Miami", country: "US", lat: 25.7617, lon: -80.1918, timezone: "America/New_York" },
+  seattle: { name: "Seattle", country: "US", lat: 47.6062, lon: -122.3321, timezone: "America/Los_Angeles" },
+  atlanta: { name: "Atlanta", country: "US", lat: 33.749, lon: -84.388, timezone: "America/New_York" },
+  denver: { name: "Denver", country: "US", lat: 39.7392, lon: -104.9903, timezone: "America/Denver" },
+  dallas: { name: "Dallas", country: "US", lat: 32.7767, lon: -96.797, timezone: "America/Chicago" },
 };
+
+export const DEFAULT_DAYLIGHT_CITIES = [
+  "new-york",
+  "chicago",
+  "los-angeles",
+  "seattle",
+  "miami",
+  "atlanta",
+  "denver",
+  "dallas",
+];
 
 export const EVM_PAYMENT_CHAINS = {
   base: {
@@ -199,6 +215,43 @@ export const WEATHER_GUIDES = [
       {
         q: "Can teams self-host WeatherPulse without x402 fees?",
         a: "Yes. Unlock the $19 WeatherPulse Climate Ops Kit ZIP using 5-chain USDC/USDT or PayPal to deploy the zero-dependency Open-Meteo client and MCP bridge internally.",
+      },
+    ],
+  },
+  {
+    slug: "48h-us-daylight-weather-windows-api",
+    title: "48-Hour Multi-City Daylight Weather Windows API ($0.003 vs $0.01)",
+    description:
+      "Compare 384 hourly forecasts across 8 US hubs (or custom cities) in one x402 call to find consecutive low-rain daylight pairs per 24h block with UTC and local timestamps.",
+    summary:
+      "Field dispatches, drone flights, and outdoor production crews need consecutive dry daylight hours across multiple hubs, not just daily high/low averages. WeatherPulse v1.1.0 scans 48 hourly points per city and extracts the lowest-precipitation consecutive daylight pair in each 24-hour block for $0.003 Base USDC (70% cheaper than $0.01 single-purpose wrappers).",
+    pitfalls: [
+      "Using daily precipitation_probability_max hides whether rain hits at 03:00 AM or during a 11:00–13:00 dispatch window.",
+      "Hardcoding UTC offsets breaks around US Daylight Saving Time transitions; Open-Meteo utc_offset_seconds keeps UTC and local ISO times aligned.",
+      "Paying $0.01/call for 8-city weather checks drains $100 per 10,000 runs vs $30 on WeatherPulse ($0.003/call) or $19 one-time self-hosted ZIP.",
+    ],
+    tradeoff:
+      "Choose Eight Cities if your client specifically requires NOAA/NWS-only fixed 8-point payloads ($0.01/call) with no custom city overrides. Choose WeatherPulse x402 if you want identical 8-city 384-hour zero-parameter defaults at 70% lower Base USDC cost ($0.003/call), plus custom city lists, MCP tools, and a $19 self-hosted ZIP option.",
+    faqs: [
+      {
+        q: "Which default cities are scanned when no parameters are supplied?",
+        a: "Calling GET /api/weather/daylight-windows with zero parameters scans 8 US hubs (New York, Chicago, Los Angeles, Seattle, Miami, Atlanta, Denver, Dallas) totaling 384 hourly forecast points.",
+      },
+      {
+        q: "How are the optimal daylight pairs chosen per 24-hour block?",
+        a: "Each 24-hour block inspects adjacent daytime hours (isDaylight=true) and selects the consecutive 2-hour pair with the lowest peak precipitation probability, returning both UTC and local ISO timestamps or null if unavailable.",
+      },
+      {
+        q: "How much cheaper is WeatherPulse Daylight Windows compared to Eight Cities?",
+        a: "WeatherPulse charges $0.003 USDC on Base per 8-city 384-hour call versus $0.01 USDC on Eight Cities—a 70% cost reduction, saving $70 per 10,000 agent runs.",
+      },
+      {
+        q: "Can I query custom non-US cities or fewer hubs?",
+        a: "Yes. Pass ?cities=tokyo,london,paris or a JSON cities array (up to 12 cities per call), or omit cities entirely for the 8-US-hub default.",
+      },
+      {
+        q: "Can I self-host the 48-hour daylight window optimizer without x402 fees?",
+        a: "Yes. Unlock the $19 WeatherPulse Climate Ops Kit ZIP via 5-chain USDC/USDT or PayPal, or bundle all kits for $59 at Sovereign AI Hub.",
       },
     ],
   },

@@ -34,6 +34,10 @@
       "destination": "/generated/guides/x402-micropayments-vs-monthly-weather-saas.html"
     },
     {
+      "source": "/guides/48h-us-daylight-weather-windows-api",
+      "destination": "/generated/guides/48h-us-daylight-weather-windows-api.html"
+    },
+    {
       "source": "/guides/(.*)",
       "destination": "/api/index"
     },
