@@ -119,7 +119,7 @@ async function handlePaidX402Route({
     const encoded = encodeBase64Json(body);
     return sendJson(req, res, 402, body, {
       "PAYMENT-REQUIRED":
-        encoded.length <= 8192 ? encoded : buildCompactPaymentHeader({ amountAtomic, resourceUrl, description }),
+        encoded.length <= 8192 ? encoded : buildCompactPaymentHeader({ amountAtomic, resourceUrl, description, bazaarMeta }),
     });
   }
 
@@ -148,7 +148,7 @@ async function handlePaidX402Route({
     const encoded = encodeBase64Json(body);
     return sendJson(req, res, 402, body, {
       "PAYMENT-REQUIRED":
-        encoded.length <= 8192 ? encoded : buildCompactPaymentHeader({ amountAtomic, resourceUrl, description }),
+        encoded.length <= 8192 ? encoded : buildCompactPaymentHeader({ amountAtomic, resourceUrl, description, bazaarMeta }),
     });
   }
 
@@ -475,8 +475,14 @@ export async function routeRequest(req, res) {
         bazaarMeta: {
           method: req.method === "POST" ? "POST" : "GET",
           queryParams: { cities: "new-york,chicago,los-angeles,seattle,miami,atlanta,denver,dallas" },
-          bodyParams: { cities: ["new-york", "chicago", "los-angeles"], includeHourly: true },
-          outputExample: getSampleDaylightWindows(),
+          bodyParams: { cities: "new-york,chicago,los-angeles", includeHourly: "true" },
+          outputExample: {
+            ok: true,
+            mode: "daylight-windows",
+            cityCount: 8,
+            totalHourlyPoints: 384,
+            bestOverallCity: getSampleDaylightWindows().bestOverallCity,
+          },
         },
         validateInput: () => {
           const chk = validateDaylightWindowsParams(params);

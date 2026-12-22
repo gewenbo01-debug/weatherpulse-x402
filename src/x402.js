@@ -42,6 +42,11 @@ export function buildPaymentRequiredBody({
   const requiredParams = bazaarMeta?.requiredParams || [];
   const outputExample = bazaarMeta?.outputExample || getSampleForecast();
 
+  const inputInfo =
+    method === "GET"
+      ? { type: "http", method, queryParams }
+      : { type: "http", method, bodyType: "json", body: bodyParams };
+
   const inputSchemaProps =
     method === "GET"
       ? {
@@ -52,6 +57,7 @@ export function buildPaymentRequiredBody({
           },
         }
       : {
+          bodyType: { type: "string", const: "json" },
           body: {
             type: "object",
             properties: Object.fromEntries(Object.keys(bodyParams).map((k) => [k, { type: "string" }])),
@@ -77,9 +83,7 @@ export function buildPaymentRequiredBody({
         tags: ["weather-api", "open-meteo", "air-quality", "aqi", "x402"],
         info: {
           input: {
-            type: "http",
-            method,
-            ...(method === "GET" ? { queryParams } : { bodyParams }),
+            ...inputInfo,
             headers: {
               "PAYMENT-SIGNATURE": "x402 EIP-3009 USDC payment signature (Base mainnet)",
             },
@@ -128,10 +132,18 @@ export function encodeBase64Json(obj) {
   return Buffer.from(JSON.stringify(obj), "utf8").toString("base64");
 }
 
-export function buildCompactPaymentHeader({ amountAtomic, resourceUrl, description }) {
+export function buildCompactPaymentHeader({ amountAtomic, resourceUrl, description, bazaarMeta = null }) {
+  const full = buildPaymentRequiredBody({
+    amountAtomic,
+    resourceUrl,
+    description,
+    bazaarMeta: { ...(bazaarMeta || {}), outputExample: { ok: true } },
+  });
   return encodeBase64Json({
     x402Version: 2,
-    accepts: [buildPaymentRequirements({ amountAtomic, resourceUrl, description })],
+    resource: full.resource,
+    accepts: full.accepts,
+    extensions: full.extensions,
   });
 }
 
