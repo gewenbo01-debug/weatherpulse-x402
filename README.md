@@ -1,5 +1,7 @@
 # WeatherPulse x402 · Global Weather, Air Quality & Climate Anomaly Radar
 
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-gewenbo01-debug-weatherpulse-x402-04082f87/badge.svg)](https://www.tensorblock.co/mcp/servers/github-gewenbo01-debug-weatherpulse-x402-04082f87)
+
 Zero-API-key global weather forecasts, US/EU AQI air quality, UV index, 1-year historical climate anomaly comparison, and 0–100 travel/logistics weather risk scoring for AI agents via Base USDC x402 & Streamable HTTP/stdio MCP.
 
 ## Links
